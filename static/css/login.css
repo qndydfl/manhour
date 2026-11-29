@@ -149,6 +149,7 @@ body {
     color: #0f172a;
     font-family: inherit;
     font-size: var(--font-size-sm);
+    font-weight: 800;
     transition:
         border-color 0.18s ease,
         box-shadow 0.18s ease,
@@ -187,6 +188,21 @@ body {
     transition:
         transform 0.18s ease,
         box-shadow 0.18s ease;
+}
+
+.login-v2-control .bi-people-fill {
+    color: var(--ios-blue);
+    font-weight: 800;
+}
+
+.login-v2-control .bi-geo-alt-fill {
+    color: var(--ios-label);
+    font-weight: 800;
+}
+
+.login-v2-control .bi-key-fill {
+    color: var(--ios-orange);
+    font-weight: 800;
 }
 
 .login-v2-submit:hover {
