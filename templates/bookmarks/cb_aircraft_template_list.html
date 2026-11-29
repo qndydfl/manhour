@@ -1,6 +1,9 @@
-{% extends "manhour/base/result_base.html" %} {% load static %} {% block title
-%}{{ aircraft_model }} 저장 템플릿{% endblock title %} {% block body_class
-%}cb-library-body{% endblock body_class %} {% block css %}{{ block.super }}
+{% extends "manhour/base/result_base.html" %} 
+{% load static %} 
+{% block title %}{{ aircraft_model }} 저장 템플릿{% endblock title %} 
+{% block body_class %}cb-library-body{% endblock body_class %} 
+
+{% block css %}{{ block.super }}
 <link
     rel="stylesheet"
     href="{% static 'css/bookmarks/cb_header_brand.css' %}?v=9"
@@ -13,19 +16,19 @@
     rel="stylesheet"
     href="{% static 'css/bookmarks/cb_template_library.css' %}?v=20261015-5"
 />
-{% endblock css %} {% block js %}{{ block.super }}
+{% endblock css %} 
+
+{% block js %}{{ block.super }}
 <script
     src="{% static 'js/bookmarks/cb_aircraft_home.js' %}?v=20261015-1"
     defer
 ></script>
-{% endblock js %} {% block content %}
+{% endblock js %} 
+
+{% block content %}
 <header class="assignment-topbar">
     <div class="assignment-topbar-inner cb-shared-topbar-inner">
-        {% url 'bookmarks:cb_aircraft_home' aircraft_model as cb_brand_url %} {%
-        include "bookmarks/partials/cb_header_brand.html" with
-        brand_url=cb_brand_url brand_icon="bi-collection"
-        brand_title=aircraft_model|add:" 기종별 템플릿" brand_subtitle="Template
-        Library" only %}
+        {% url 'bookmarks:cb_aircraft_home' aircraft_model as cb_brand_url %} {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-collection" brand_title=aircraft_model|add:" 기종별 템플릿" brand_subtitle="Template Library" only %}
         <div class="assignment-topbar-actions">
             <a
                 href="{% url 'bookmarks:cb_aircraft_home' aircraft_model %}"
@@ -130,8 +133,7 @@
                     <div class="cb-template-item-copy">
                         <strong>{{ template.name }}</strong>
                         <small
-                            >{{ template.rows|length }}행 · {{
-                            template.updated_at|date:"Y.m.d H:i" }}</small
+                            >{{ template.rows|length }}행 · {{ template.updated_at|date:"Y.m.d H:i" }}</small
                         >
                     </div>
                     <a

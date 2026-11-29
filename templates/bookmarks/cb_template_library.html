@@ -3,6 +3,7 @@
 {% load static %}
 {% block title %}기종별 C/B 템플릿{% endblock title %} 
 {% block body_class %}cb-library-body{% endblock body_class %}
+
 {% block css %} {{ block.super }}
 <link rel="stylesheet" href="{% static 'css/bookmarks/cb_header_brand.css' %}?v=9" />
 <link
@@ -14,6 +15,7 @@
     href="{% static 'css/bookmarks/cb_template_library.css' %}?v=20261127-1"
 />
 {% endblock css %} 
+
 {% block js %} 
     {{ block.super }}
     <script
@@ -27,7 +29,6 @@
 {% endblock js %} 
 
 {% block content %}
-
 <header class="assignment-topbar">
     <div class="assignment-topbar-inner cb-shared-topbar-inner">
         {% url 'bookmarks:cb_template_library' as cb_brand_url %}
@@ -358,4 +359,5 @@
         ></p>
     </div>
 </aside>
-{% endif %} {% endblock content %}
+{% endif %} 
+{% endblock content %}

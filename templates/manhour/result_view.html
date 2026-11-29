@@ -232,7 +232,8 @@
                             >
                                 <div class="work-detail-cell-value">
                                     {% if not item.original_gibun or item.original_gibun == item.gibun_input %}
-                                    {{ item.gibun_input }} {% else %}
+                                    {{ item.gibun_input }} 
+                                    {% else %}
                                     <div class="mt-1">
                                         <span
                                             class="badge bg-warning text-dark original-gibun-badge"

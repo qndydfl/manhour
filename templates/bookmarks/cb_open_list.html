@@ -37,18 +37,18 @@
     defer
     src="{% static 'js/bookmarks/cb_open_list.js' %}?v=20261121-3"
 ></script>
-{% endblock js %} {% block content %}
+{% endblock js %} 
+
+{% block content %}
 <header class="cb-open-topbar">
     <div class="cb-open-topbar-inner cb-shared-topbar-inner">
         <!-- 브랜드 -->
-        {% url 'bookmarks:cb_template_library' as cb_brand_url %} {% if
-        template_manage_mode %} {% include
-        "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url
-        brand_icon="bi-clipboard2-check" brand_title="기종별 C/B 템플릿"
-        brand_subtitle="수정 · 삭제 · 출력" only %} {% else %} {% include
-        "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url
-        brand_icon="bi-clipboard2-check" brand_title="C/B OPEN LIST"
-        brand_subtitle="Maintenance Operations" only %} {% endif %}
+        {% url 'bookmarks:cb_template_library' as cb_brand_url %} 
+        {% if template_manage_mode %} 
+        {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-clipboard2-check" brand_title="기종별 C/B 템플릿" brand_subtitle="수정 · 삭제 · 출력" only %} 
+        {% else %} 
+        {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-clipboard2-check" brand_title="C/B OPEN LIST" brand_subtitle="Maintenance Operations" only %} 
+        {% endif %}
 
         <!-- 상단 버튼 -->
         <div class="cb-open-top-actions">
@@ -68,18 +68,15 @@
                 id="cbOpenManagedTemplateUpdate"
                 class="cb-open-top-btn cb-open-top-btn-secondary"
                 data-api-url="{% url 'bookmarks:cb_templates' %}"
-                {%
-                if
-                selected_template_id
-                %}hidden{%
-                endif
-                %}
+                {% if selected_template_id %}hidden{% endif %}
             >
                 <i class="bi bi-floppy"></i>
                 <span
-                    >{% if selected_template_id %}수정 내용 저장{% else %}새
-                    템플릿 저장{% endif %}</span
-                >
+                    >{% if selected_template_id %}수정 내용 저장
+                    {% else %}
+                    새 템플릿 저장
+                    {% endif %}
+                </span>
             </button>
             {% else %}
             <button
@@ -147,13 +144,7 @@
                         type="button"
                         id="cbOpenManagedTemplateDelete"
                         class="dropdown-item cb-open-tool-danger"
-                        {%
-                        if
-                        not
-                        selected_template_id
-                        %}disabled{%
-                        endif
-                        %}
+                        {% if not selected_template_id %}disabled{% endif %}
                     >
                         <i class="bi bi-trash3"></i><span>템플릿 삭제</span>
                     </button>
@@ -199,13 +190,7 @@
 
                 <option
                     value="{{ aircraft_model }}"
-                    {%
-                    if
-                    aircraft_model=""
-                    ="back_aircraft_model"
-                    %}selected{%
-                    endif
-                    %}
+                    {% if aircraft_model == "back_aircraft_model" %}selected{% endif %}
                 >
                     {{ aircraft_model }}
                 </option>
@@ -233,13 +218,7 @@
                     inputmode="numeric"
                     autocomplete="off"
                     placeholder="0000"
-                    {%
-                    if
-                    not
-                    template_manage_mode
-                    %}required{%
-                    endif
-                    %}
+                    {% if not template_manage_mode %}required{% endif %}
                 />
             </div>
         </div>

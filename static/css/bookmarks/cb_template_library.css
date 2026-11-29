@@ -464,6 +464,12 @@
     font-size: 18px;
 }
 
+.cb-aircraft-action-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
 .cb-aircraft-action-grid .cb-library-card strong {
     font-size: 16px;
 }

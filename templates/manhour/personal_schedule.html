@@ -68,8 +68,7 @@
                 <h1 class="personal-v2-name">{{ worker_name }}</h1>
 
                 <div class="personal-v2-sub">
-                    {{ session.created_at|date:"Y-m-d" }} · {{
-                    session.get_shift_type_display|default:session.shift_type }}
+                    {{ session.created_at|date:"Y-m-d" }} · {{ session.get_shift_type_display|default:session.shift_type }}
                 </div>
             </div>
 
@@ -95,8 +94,7 @@
                     >
                         <i class="bi bi-clipboard-check"></i>
                         <span id="copy-schedule-label">
-                            {% if session.shift_type == 'NIGHT' %}Copy
-                            24:00까지{% else %}Copy{% endif %}
+                            {% if session.shift_type == 'NIGHT' %}Copy 24:00까지{% else %}Copy{% endif %}
                         </span>
                     </button>
 
@@ -130,7 +128,8 @@
                 </thead>
 
                 <tbody>
-                    {% for item in schedule %} {% if item.wo != 'EMPTY_SLOT' %}
+                    {% for item in schedule %} 
+                    {% if item.wo != 'EMPTY_SLOT' %}
 
                     <tr
                         class="{% if item.wo == '간비' %}row-break{% else %}row-work{% endif %}"
@@ -141,24 +140,14 @@
 
                         <td
                             data-copy-value="{% if item.wo != '간비' and item.wo %}{{ item.wo }}{% endif %}"
-                            {%
-                            if
-                            item.wo=""
-                            ="간비"
-                            or
-                            not
-                            item.wo
-                            %}
-                            class="personal-v2-empty-cell"
-                            {%
-                            endif
-                            %}
+                            {% if item.wo == "간비" or not item.wo %} class="personal-v2-empty-cell" {% endif %}
                         >
-                            {% if item.wo != '간비' and item.wo %}{{ item.wo
-                            }}{% else %}<span
+                            {% if item.wo != '간비' and item.wo %}{{ item.wo }}{% else %}
+                            <span
                                 class="personal-v2-empty-copy"
                                 aria-hidden="true"
-                                >·</span
+                                >·
+                            </span
                             >{% endif %}
                         </td>
 
@@ -166,20 +155,16 @@
 
                         <td
                             data-copy-value="{{ item.op|default:'' }}"
-                            {%
-                            if
-                            not
-                            item.op
-                            %}
+                            {% if not item.op %}
                             class="personal-v2-empty-cell"
-                            {%
-                            endif
-                            %}
+                            {% endif %}
                         >
-                            {% if item.op %}{{ item.op }}{% else %}<span
+                            {% if item.op %}{{ item.op }}{% else %}
+                            <span
                                 class="personal-v2-empty-copy"
                                 aria-hidden="true"
-                                >·</span
+                                >·
+                            </span
                             >{% endif %}
                         </td>
 
@@ -189,11 +174,12 @@
                             data-copy-value="{% if item.wo == '간비' and item.desc and item.desc != '0' %}{{ item.desc }}{% endif %}"
                             class="personal-v2-indirect-code{% if item.wo != '간비' or not item.desc or item.desc == '0' %} personal-v2-empty-cell{% endif %}"
                         >
-                            {% if item.wo == '간비' and item.desc and item.desc
-                            != '0' %}{{ item.desc }}{% else %}<span
+                            {% if item.wo == '간비' and item.desc and item.desc != '0' %}{{ item.desc }}{% else %}
+                            <span
                                 class="personal-v2-empty-copy"
                                 aria-hidden="true"
-                                >·</span
+                                >·
+                            </span
                             >{% endif %}
                         </td>
 
@@ -203,11 +189,12 @@
                             data-copy-value="{% if item.wo != '간비' or item.desc != '0' %}{{ item.start_str }}{% endif %}"
                             class="font-monospace"
                         >
-                            {% if item.wo != '간비' or item.desc != '0' %}{{
-                            item.start_str }}{% else %}<span
+                            {% if item.wo != '간비' or item.desc != '0' %}{{ item.start_str }}{% else %}
+                            <span
                                 class="personal-v2-empty-copy"
                                 aria-hidden="true"
-                                >·</span
+                                >·
+                            </span
                             >{% endif %}
                         </td>
 
@@ -217,11 +204,12 @@
                             data-copy-value="{% if item.wo != '간비' or item.desc != '0' %}{{ item.end_str }}{% endif %}"
                             class="font-monospace personal-v2-end-cell"
                         >
-                            {% if item.wo != '간비' or item.desc != '0' %}{{
-                            item.end_str }}{% else %}<span
+                            {% if item.wo != '간비' or item.desc != '0' %}{{ item.end_str }}{% else %}
+                            <span
                                 class="personal-v2-empty-copy"
                                 aria-hidden="true"
-                                >·</span
+                                >·
+                            </span
                             >{% endif %}
                         </td>
                     </tr>
@@ -382,8 +370,7 @@
             </div>
 
             <div class="modal-footer border-0 pt-0 pb-4 px-4">
-                {% if request.session.user_role == 'admin' or
-                request.user.is_superuser %}
+                {% if request.session.user_role == 'admin' or request.user.is_superuser %}
                 <button
                     type="button"
                     class="btn btn-outline-secondary fw-bold"

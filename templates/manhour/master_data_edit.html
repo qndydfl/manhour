@@ -89,8 +89,8 @@
 
 <main class="master-v2-page master-v2-edit-page">
     <form id="masterDataEditForm" method="POST">
-        {% csrf_token %} {{ formset.management_form }} {% if
-        formset.non_form_errors %}
+        {% csrf_token %} {{ formset.management_form }} 
+        {% if formset.non_form_errors %}
 
         <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
 

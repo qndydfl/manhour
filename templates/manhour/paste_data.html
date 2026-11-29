@@ -29,7 +29,6 @@
 
 
 {% block content %}
-
 <header class="assignment-topbar">
     <div class="assignment-topbar-inner">
         <a href="{% url 'manhour:paste_data' %}" class="assignment-brand">
@@ -172,4 +171,5 @@
     </section>
 </main>
 
-{% include "manhour/partials/data_confirm_dialog.html" %} {% endblock content %}
+{% include "manhour/partials/data_confirm_dialog.html" %} 
+{% endblock content %}

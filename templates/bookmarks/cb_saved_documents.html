@@ -2,7 +2,8 @@
 {% extends "manhour/base/result_base.html" %}
 {% load static %}
 {% block title %}저장된 C/B 문서{% endblock title %} 
-{% block body_class %}cb-library-body{% endblock body_class %} 
+{% block body_class %}cb-library-body{% endblock body_class %}
+
 {% block css %}
 <link
     rel="stylesheet"
@@ -12,20 +13,19 @@
     rel="stylesheet"
     href="{% static 'css/bookmarks/cb_library.css' %}?v=20261015-2"
 />
-{% endblock css %} {% block js %}
+{% endblock css %} 
+
+{% block js %}
 <script
     defer
     src="{% static 'js/bookmarks/cb_saved_documents.js' %}?v=20260915-6"
 ></script>
-{% endblock js %} {% block content %}
+{% endblock js %} 
 
+{% block content %}
 <header class="assignment-topbar">
     <div class="assignment-topbar-inner cb-shared-topbar-inner">
-        {% url 'bookmarks:cb_aircraft_home' selected_aircraft_model as
-        cb_brand_url %} {% include "bookmarks/partials/cb_header_brand.html"
-        with brand_url=cb_brand_url brand_icon="bi-folder2-open"
-        brand_title=selected_aircraft_model|add:" 저장된 C/B 문서"
-        brand_subtitle="Saved Documents" only %}
+        {% url 'bookmarks:cb_aircraft_home' selected_aircraft_model as cb_brand_url %} {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-folder2-open" brand_title=selected_aircraft_model|add:" 저장된 C/B 문서" brand_subtitle="Saved Documents" only %}
 
         <div class="assignment-topbar-actions">
             <a
@@ -97,8 +97,7 @@
         <span class="cb-saved-empty-icon"><i class="bi bi-inbox"></i></span>
 
         <strong
-            >{% if selected_aircraft_model %}{{ selected_aircraft_model }}에 {%
-            endif %}저장된 문서가 없습니다.</strong
+            >{% if selected_aircraft_model %}{{ selected_aircraft_model }}에 {% endif %}저장된 문서가 없습니다.</strong
         >
 
         <span> C/B 문서에서 저장 버튼을 누르면 여기에 표시됩니다. </span>
