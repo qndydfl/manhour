@@ -321,7 +321,8 @@ body.worker-panel-open .manning-main {
     font-weight: 650;
 }
 
-.area-row textarea.form-control {
+.area-row textarea.form-control,
+#newAreaWorkersInput {
     min-height: 38px;
     line-height: 1.45;
     resize: none;
@@ -440,6 +441,83 @@ body.worker-panel-open .manning-main {
 }
 
 .memo-setting-row.is-deleted input[type="text"],
+.memo-settings-panel[open] + .memo-body {
+    display: none;
+}
+
+.memo-settings-panel {
+    margin: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    background: #f8fafc;
+}
+
+.memo-settings-summary {
+    padding: 10px 12px;
+    color: #1e40af;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.memo-settings-body {
+    padding: 12px;
+    border-top: 1px solid #cbd5e1;
+    max-height: 55dvh;
+    overflow-y: auto;
+}
+
+.memo-settings-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 10px 12px;
+    border-top: 1px solid #cbd5e1;
+}
+
+@media (width > 1100px) {
+    @supports selector(details::details-content) {
+    /* Keep the open settings panel from determining the shared grid height. */
+    .edit-memo-panel:has(.memo-settings-panel[open]) {
+        align-self: stretch;
+        contain: size;
+    }
+
+    .edit-layout:has(.memo-settings-panel[open]) > .edit-main-panel {
+        min-height: 220px;
+    }
+
+    .memo-card:has(.memo-settings-panel[open]),
+    .memo-settings-panel[open],
+    .memo-settings-panel[open]::details-content {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .memo-card:has(.memo-settings-panel[open]) {
+        height: 100%;
+    }
+
+    .memo-settings-panel[open],
+    .memo-settings-panel[open]::details-content,
+    .memo-settings-panel[open] .memo-settings-body {
+        flex: 1 1 0;
+        min-height: 0;
+    }
+
+    .memo-settings-panel[open] .memo-settings-body {
+        max-height: none;
+    }
+
+    .memo-card-header,
+    .memo-settings-summary,
+    .memo-settings-actions {
+        flex-shrink: 0;
+    }
+    }
+}
+
 .memo-setting-row.is-deleted textarea,
 .memo-setting-row.is-parent-deleted {
     opacity: 0.45;
@@ -558,6 +636,21 @@ body.worker-panel-open .manning-main {
     border-radius: 8px;
     font-size: var(--font-size-xs);
     font-weight: 700;
+}
+
+.worker-list-panel .worker-item.worker-in-use {
+    background-color: #ecfdf3 !important;
+    border-color: #86b99b !important;
+}
+
+.worker-list-panel .worker-item.worker-duplicate {
+    background-color: #fff1f2 !important;
+    border-color: #e58f99 !important;
+}
+
+.worker-list-panel .worker-roster-name {
+    min-width: 0;
+    overflow-wrap: anywhere;
 }
 
 .worker-list-panel {
@@ -873,10 +966,6 @@ body.worker-panel-open .manning-main {
         min-width: 0;
         min-height: 42px;
         font-size: 13px;
-    }
-
-    .area-row textarea.form-control {
-        min-height: 78px;
     }
 
     .area-delete-btn {

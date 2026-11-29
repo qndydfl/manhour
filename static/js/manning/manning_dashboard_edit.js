@@ -287,21 +287,13 @@ document.addEventListener("DOMContentLoaded", () => {
                     const name = row.getAttribute("data-worker-name") || "";
                     const key = normalizeName(name);
                     const usedCount = counts.get(key) || 0;
-                    const usedBadge = row.querySelector(".worker-status");
-                    const dupBadge = row.querySelector(".worker-dup-status");
-
-                    if (usedCount === 0) {
-                        row.classList.remove("worker-duplicate");
-                        usedBadge?.classList.add("d-none");
-                        dupBadge?.classList.add("d-none");
-                    } else if (usedCount === 1) {
-                        row.classList.remove("worker-duplicate");
-                        usedBadge?.classList.remove("d-none");
-                        dupBadge?.classList.add("d-none");
-                    } else {
-                        row.classList.add("worker-duplicate");
-                        usedBadge?.classList.add("d-none");
-                        dupBadge?.classList.remove("d-none");
+                    row.classList.toggle("worker-in-use", usedCount === 1);
+                    row.classList.toggle("worker-duplicate", usedCount > 1);
+                    row.title = usedCount > 1
+                        ? `${name} · 중복 배정 (${usedCount}건)`
+                        : usedCount === 1 ? `${name} · 사용 중` : name;
+                    row.querySelector(".worker-select")?.setAttribute("aria-label", row.title);
+                    if (usedCount > 1) {
                         duplicateCount += 1;
                     }
                 });
@@ -457,23 +449,11 @@ document.addEventListener("DOMContentLoaded", () => {
         checkbox.type = "checkbox";
 
         const label = document.createElement("div");
-        label.className = "flex-grow-1 text-truncate";
+        label.className = "flex-grow-1 worker-roster-name";
         label.textContent = name;
-
-        const usedBadge = document.createElement("span");
-        usedBadge.className =
-            "badge bg-success-subtle text-success worker-status d-none";
-        usedBadge.textContent = "사용중";
-
-        const dupBadge = document.createElement("span");
-        dupBadge.className =
-            "badge bg-danger-subtle text-danger worker-dup-status d-none";
-        dupBadge.textContent = "중복";
 
         row.appendChild(checkbox);
         row.appendChild(label);
-        row.appendChild(usedBadge);
-        row.appendChild(dupBadge);
         col.appendChild(row);
 
         return col;
@@ -820,10 +800,18 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function autoResizeTextarea(textarea) {
-        if (!textarea) return;
+        if (!textarea?.getClientRects().length) return;
         textarea.style.height = "auto";
-        textarea.style.height = `${textarea.scrollHeight}px`;
+        const style = getComputedStyle(textarea);
+        const px = (value) => parseFloat(value) || 0;
+        const adjustment = style.boxSizing === "border-box"
+            ? px(style.borderTopWidth) + px(style.borderBottomWidth)
+            : -px(style.paddingTop) - px(style.paddingBottom);
+        textarea.style.height = `${textarea.scrollHeight + adjustment}px`;
     }
+
+    window.addEventListener("resize", () => bindAutoResizeTextareas());
+    document.addEventListener("shown.bs.modal", () => bindAutoResizeTextareas());
 
     function bindAutoResizeTextareas() {
         const textareas = document.querySelectorAll("textarea.auto-resize");
@@ -1200,6 +1188,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
 
         formEl.addEventListener("submit", (event) => {
+            if (event.submitter?.name === "save_scope" && event.submitter.value === "memo") return;
             syncAreaOrders();
 
             if (allowDuplicateSubmit) {

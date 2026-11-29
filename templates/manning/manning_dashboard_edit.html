@@ -91,7 +91,7 @@
 />
 <link
     rel="stylesheet"
-    href="{% static 'css/manning/manning_dashboard_edit.css' %}?v=20261127-2"
+    href="{% static 'css/manning/manning_dashboard_edit.css' %}?v=20261129-6"
 />
 {% endblock css %} 
 
@@ -104,11 +104,10 @@
 </script>
 <script
     defer
-    src="{% static 'js/manning/manning_dashboard_edit.js' %}?v=20261005-1"
+    src="{% static 'js/manning/manning_dashboard_edit.js' %}?v=20261129-4"
 ></script>
 {{ worker_names|json_script:"manhourWorkers" }}
 {{default_worker_names|json_script:"defaultWorkerNames" }} 
-{% endblock js %} 
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
@@ -138,8 +137,9 @@
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const modalEl = document.getElementById("memoSettingsModal");
-        const inputs = modalEl.querySelectorAll("input[data-key]");
+        const settingsPanel = document.getElementById("memoSettingsPanel");
+        if (!settingsPanel) return;
+        const inputs = settingsPanel.querySelectorAll("input[data-key]");
         const pageText = (key) => {
             const el = document.querySelector(
                 '[data-memo-label="' + key + '"]',
@@ -151,8 +151,7 @@
             document.querySelector(
                 'textarea[name="' + name + '"][form="areaEditForm"]',
             );
-        const syncInputs = modalEl.querySelectorAll("textarea[data-sync]");
-        const nextField = document.getElementById("memoNextField");
+        const syncInputs = settingsPanel.querySelectorAll("textarea[data-sync]");
         const clean = (v) => (v || "").replace(/^\s+|\s+$/g, "");
 
         // 닫아도 수정 내용은 폼에 남아 상단 저장 시 함께 저장됨
@@ -169,13 +168,13 @@
         });
 
         const isFlagged = (key) => {
-            const flag = modalEl.querySelector(
+            const flag = settingsPanel.querySelector(
                 '.memo-hidden-flag[value="' + key + '"]',
             );
             return !!(flag && flag.checked);
         };
         const applyState = () => {
-            modalEl.querySelectorAll("[data-setting-key]").forEach(function (row) {
+            settingsPanel.querySelectorAll("[data-setting-key]").forEach(function (row) {
                 const parent = row.dataset.parent;
                 row.classList.toggle("is-deleted", isFlagged(row.dataset.settingKey));
                 row.classList.toggle(
@@ -192,36 +191,13 @@
             });
         };
 
-        const addCustomRow = (section, label, text) => {
-            const list = modalEl.querySelector(
-                '.memo-custom-list[data-section="' + section + '"]',
-            );
-            if (!list) return;
-            const row = document.createElement("div");
-            row.className = "memo-custom-row ms-3 mt-2";
-            row.innerHTML =
-                '<input type="hidden" name="memo_custom_section" form="areaEditForm">' +
-                '<div class="d-flex gap-2 align-items-center">' +
-                '<input type="text" class="form-control form-control-sm" name="memo_custom_label" form="areaEditForm" maxlength="40" placeholder="항목 이름 (선택)">' +
-                '<button type="button" class="btn btn-outline-danger btn-sm memo-custom-remove">삭제</button>' +
-                "</div>" +
-                '<textarea class="form-control form-control-sm mt-1" name="memo_custom_text" form="areaEditForm" rows="2" placeholder="내용 입력"></textarea>';
-            row.querySelector('input[name="memo_custom_section"]').value = section;
-            row.querySelector('input[name="memo_custom_label"]').value = label;
-            row.querySelector("textarea").value = text;
-            list.appendChild(row);
-            return row;
-        };
 
-        const customDataEl = document.getElementById("memoCustomData");
-        const customData = customDataEl ? JSON.parse(customDataEl.textContent) : {};
-        Object.keys(customData).forEach(function (section) {
-            customData[section].forEach(function (row) {
-                addCustomRow(section, row.label || "", row.text || "");
-            });
-        });
-
-        modalEl.addEventListener("click", function (event) {
+        settingsPanel.addEventListener("click", function (event) {
+            if (event.target.closest("[data-memo-settings-close]")) {
+                settingsPanel.open = false;
+                settingsPanel.querySelector("summary").focus();
+                return;
+            }
             const toggleBtn = event.target.closest(
                 ".memo-delete-btn, .memo-restore-btn",
             );
@@ -234,15 +210,22 @@
             }
             const addBtn = event.target.closest(".memo-add-line");
             if (addBtn) {
-                const row = addCustomRow(addBtn.dataset.section, "", "");
-                if (row) row.querySelector('input[type="text"]').focus();
+                const list = addBtn.closest(".memo-setting-block")?.querySelector(".memo-custom-list");
+                const template = document.getElementById("memoCustomRowTemplate");
+                if (!list || !template) return;
+                const row = template.content.firstElementChild.cloneNode(true);
+                row.querySelector('[name="memo_custom_section"]').value = addBtn.dataset.section;
+                list.appendChild(row);
+                row.scrollIntoView({ block: "nearest" });
+                row.querySelector('[name="memo_custom_text"]').focus({ preventScroll: true });
                 return;
             }
             const removeBtn = event.target.closest(".memo-custom-remove");
             if (removeBtn) removeBtn.closest(".memo-custom-row").remove();
         });
 
-        modalEl.addEventListener("show.bs.modal", function () {
+        settingsPanel.addEventListener("toggle", function () {
+            if (!settingsPanel.open) return;
             inputs.forEach(function (input) {
                 input.value = pageText(input.dataset.key) || input.dataset.default;
             });
@@ -253,7 +236,7 @@
             applyState();
         });
 
-        // 모달에서 입력한 내용은 즉시 메인 메모 칸에 반영
+        // 설정에서 입력한 내용은 메인 메모 칸에도 반영
         syncInputs.forEach(function (ta) {
             ta.addEventListener("input", function () {
                 const dest = mainField(ta.dataset.sync);
@@ -263,7 +246,8 @@
 
         document
             .getElementById("memoSettingsSaveBtn")
-            .addEventListener("click", function () {
+            .addEventListener("click", function (event) {
+                event.preventDefault();
                 inputs.forEach(function (input) {
                     input.value = input.value.trim() || input.dataset.default;
                     setPageLabel(input);
@@ -272,13 +256,39 @@
                     const dest = mainField(ta.dataset.sync);
                     if (dest) dest.value = ta.value;
                 });
-                if (nextField) nextField.value = "edit";
-                const saveBtn = document.querySelector(".memo-save-btn");
-                if (saveBtn) saveBtn.click();
+
+                const areaForm = document.getElementById("areaEditForm");
+                const memoForm = document.createElement("form");
+                memoForm.method = "post";
+                memoForm.action = areaForm.action;
+                memoForm.hidden = true;
+                const append = (name, value) => {
+                    const field = document.createElement("input");
+                    field.type = "hidden";
+                    field.name = name;
+                    field.value = value;
+                    memoForm.appendChild(field);
+                };
+                append("save_scope", "memo");
+                const textFields = new Set([...syncInputs].map((ta) => ta.dataset.sync));
+                new FormData(areaForm).forEach((value, name) => {
+                    if (name === "csrfmiddlewaretoken" || textFields.has(name) ||
+                        name === "memo_hidden" || name.startsWith("memo_label_")) {
+                        append(name, value);
+                    }
+                });
+                settingsPanel.querySelectorAll(".memo-custom-row").forEach((row) => {
+                    for (const name of ["memo_custom_section", "memo_custom_label", "memo_custom_text"]) {
+                        append(name, row.querySelector(`[name="${name}"]`).value);
+                    }
+                });
+                document.body.appendChild(memoForm);
+                memoForm.submit();
             });
     });
 </script>
-{{ memo_custom|json_script:"memoCustomData" }}
+
+{% endblock js %}
 
 {% block content %}
 <div class="edit-shell">
@@ -292,7 +302,6 @@
                 action="{% url 'manning:area_bulk_edit' session.id %}"
             >
                 {% csrf_token %}
-                <input type="hidden" name="next" id="memoNextField" value="" />
 
                 <div
                     id="workerDuplicateMessage"
@@ -361,9 +370,7 @@
                                         name="area_workers"
                                         class="form-control worker-drop-target auto-resize"
                                         rows="1"
-                                    >
-{% for manning in area.manning_set.all %}{{ manning.worker_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-                                    </textarea>
+                                    >{% for manning in area.manning_set.all %}{{ manning.worker_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</textarea>
                                 </td>
                                 <td class="text-center" data-label="삭제">
                                     <input
@@ -429,9 +436,7 @@
                                         name="area_workers"
                                         class="form-control worker-drop-target auto-resize"
                                         rows="1"
-                                    >
-{% for manning in area.manning_set.all %}{{ manning.worker_name }}{% if not forloop.last %}, {% endif %}{% endfor %}
-                                    </textarea>
+                                    >{% for manning in area.manning_set.all %}{{ manning.worker_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</textarea>
                                 </td>
                                 <td class="text-center" data-label="삭제">
                                     <input
@@ -499,8 +504,7 @@
                                         name="area_workers"
                                         class="form-control worker-drop-target auto-resize"
                                         rows="1"
-                                    >
-{% for manning in area.manning_set.all %}{{ manning.worker_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</textarea
+                                    >{% for manning in area.manning_set.all %}{{ manning.worker_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</textarea
                                     >
                                 </td>
                                 <td class="text-center" data-label="삭제">
@@ -532,7 +536,7 @@
             class="edit-memo-panel"
             data-mobile-fold
             data-mobile-fold-title="전체 메모 입력"
-            data-mobile-fold-open="false"
+            data-mobile-fold-open="{{ memo_just_saved|yesno:'true,false' }}"
         >
             <div class="memo-card">
                 <!-- 헤더 영역 -->
@@ -541,25 +545,130 @@
                 >
                     <div class="text-primary fw-bold">
                         <i class="bi bi-journal-text me-1"></i> 전체 메모
-                        <button
-                            type="button"
-                            class="btn btn-outline-secondary btn-sm ms-2"
-                            id="memoSettingsBtn"
-                            data-bs-toggle="modal"
-                            data-bs-target="#memoSettingsModal"
-                        >
-                            <i class="bi bi-gear me-1"></i>설정
-                        </button>
                     </div>
                     <button
                         type="submit"
                         class="btn btn-warning btn-sm fw-bold memo-save-btn"
                         form="areaEditForm"
                         formaction="{% url 'manning:area_bulk_edit' session.id %}"
+                        name="save_scope"
+                        value="memo"
+                        formnovalidate
                     >
                         메모 저장
                     </button>
                 </div>
+
+                {% if memo_just_saved %}
+                <div class="px-3 pt-2">
+                    <span class="badge rounded-pill text-bg-success" role="status">
+                        <i class="bi bi-check2 me-1" aria-hidden="true"></i>메모 저장 완료
+                    </span>
+                </div>
+                {% endif %}
+                <details id="memoSettingsPanel" class="memo-settings-panel">
+                    <summary class="memo-settings-summary">
+                        <i class="bi bi-gear" aria-hidden="true"></i> 전체 메모 설정
+                    </summary>
+                    <div class="memo-settings-body">
+                        <p class="text-muted small mb-3">
+                            전체 메모 순서 그대로 제목·내용을 수정하고, 항목을 삭제하거나 줄을 추가할 수 있습니다. 제목을 비우면 기본값으로 돌아갑니다.
+                        </p>
+                        {% for sec in memo_sections %}
+                        <div class="memo-setting-block mt-3" data-memo-section="{{ sec.key }}">
+                            <div class="memo-setting-row{% if sec.deleted %} is-deleted{% endif %}" data-setting-key="{{ sec.key }}">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <input
+                                        type="text"
+                                        class="form-control form-control-sm fw-bold"
+                                        name="memo_label_{{ sec.key }}"
+                                        form="areaEditForm"
+                                        maxlength="40"
+                                        value="{{ sec.label }}"
+                                        data-key="{{ sec.key }}"
+                                        data-default="{{ sec.default }}"
+                                        aria-label="제목"
+                                    />
+                                    <input type="checkbox" class="d-none memo-hidden-flag" name="memo_hidden" value="{{ sec.key }}" form="areaEditForm"{% if sec.deleted %} checked{% endif %} />
+                                    <button type="button" class="btn btn-outline-danger btn-sm memo-delete-btn">삭제</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm memo-restore-btn">복원</button>
+                                </div>
+                                {% if sec.content %}
+                                <textarea
+                                    class="form-control form-control-sm mt-1"
+                                    rows="1"
+                                    data-sync="{{ sec.content }}"
+                                    placeholder="내용 입력"
+                                ></textarea>
+                                {% endif %}
+                            </div>
+
+                            {% for item in sec.items %}
+                            <div class="memo-setting-row ms-3 mt-2{% if item.deleted %} is-deleted{% endif %}" data-setting-key="{{ item.key }}" data-parent="{{ sec.key }}">
+                                <div class="d-flex gap-2 align-items-center">
+                                    <input
+                                        type="text"
+                                        class="form-control form-control-sm"
+                                        name="memo_label_{{ item.key }}"
+                                        form="areaEditForm"
+                                        maxlength="40"
+                                        value="{{ item.label }}"
+                                        data-key="{{ item.key }}"
+                                        data-default="{{ item.default }}"
+                                        aria-label="항목 이름"
+                                    />
+                                    <input type="checkbox" class="d-none memo-hidden-flag" name="memo_hidden" value="{{ item.key }}" form="areaEditForm"{% if item.deleted %} checked{% endif %} />
+                                    <button type="button" class="btn btn-outline-danger btn-sm memo-delete-btn">삭제</button>
+                                    <button type="button" class="btn btn-outline-secondary btn-sm memo-restore-btn">복원</button>
+                                </div>
+                                <textarea
+                                    class="form-control form-control-sm mt-1"
+                                    rows="1"
+                                    data-sync="{{ item.content }}"
+                                    placeholder="내용 입력"
+                                ></textarea>
+                            </div>
+                            {% endfor %}
+
+                            <div class="memo-custom-list">
+                                {% for row in sec.custom %}
+                                {% include "manning/partials/memo_custom_row.html" with section=sec.key item=row only %}
+                                {% endfor %}
+                            </div>
+                            <button type="button" class="btn btn-outline-primary btn-sm ms-3 mt-2 memo-add-line" data-section="{{ sec.key }}">
+                                <i class="bi bi-plus-lg me-1"></i>줄 추가
+                            </button>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    <div class="memo-settings-actions">
+                        {% if is_memo_admin %}
+                        <button
+                            type="button"
+                            class="btn btn-outline-primary btn-sm me-auto"
+                            id="memoDefaultSaveBtn"
+                            data-url="{% url 'manning:memo_default_save' session.id %}"
+                            title="현재 제목·항목 구성을 이 근무지의 기본값으로 저장 (입력 내용 제외)"
+                        >
+                            기본값으로 저장
+                        </button>
+                        {% endif %}
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary btn-sm"
+                            data-memo-settings-close
+                        >
+                            닫기
+                        </button>
+                        <button
+                            type="button"
+                            class="btn btn-warning btn-sm fw-bold"
+                            id="memoSettingsSaveBtn"
+                        >
+                            저장
+                        </button>
+                    </div>
+                </details>
 
                 <!-- 메모 입력 영역 -->
                 <div class="memo-body p-3">
@@ -574,7 +683,7 @@
                                 <textarea
                                     name="important_process"
                                     class="form-control form-control-sm border-0 bg-light rounded-3 auto-resize text-primary"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                     form="areaEditForm"
                                 >{{ memo_values.important_process }}</textarea>
@@ -608,7 +717,7 @@
                                     name="morning_tool"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.morning_tool }}</textarea>
                             </div>
@@ -621,7 +730,7 @@
                                     name="morning_material"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.morning_material }}</textarea>
                             </div>
@@ -634,7 +743,7 @@
                                     name="morning_bench"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.morning_bench }}</textarea>
                             </div>
@@ -647,7 +756,7 @@
                                     name="morning_towing"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.morning_towing }}</textarea>
                             </div>
@@ -680,7 +789,7 @@
                                     name="afternoon_cleanup"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.afternoon_cleanup }}</textarea>
                             </div>
@@ -693,7 +802,7 @@
                                     name="afternoon_card"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.afternoon_card }}</textarea>
                             </div>
@@ -706,7 +815,7 @@
                                     name="afternoon_towing"
                                     class="form-control border-0 border-bottom bg-transparent text-primary auto-resize"
                                     form="areaEditForm"
-                                    rows="2"
+                                    rows="1"
                                     placeholder="내용 입력"
                                 >{{ memo_values.afternoon_towing }}</textarea>
                             </div>
@@ -756,123 +865,9 @@
     </div>
 </div>
 
-<div
-    class="modal fade"
-    id="memoSettingsModal"
-    tabindex="-1"
-    aria-labelledby="memoSettingsModalLabel"
-    aria-hidden="true"
->
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="memoSettingsModalLabel">
-                    전체 메모 설정
-                </h5>
-                <button
-                    type="button"
-                    class="btn-close"
-                    data-bs-dismiss="modal"
-                    aria-label="Close"
-                ></button>
-            </div>
-            <div class="modal-body">
-                <p class="text-muted small mb-3">
-                    전체 메모 순서 그대로 제목·내용을 수정하고, 항목을 삭제하거나 줄을 추가할 수 있습니다. 제목을 비우면 기본값으로 돌아갑니다.
-                </p>
-                {% for sec in memo_sections %}
-                <div class="memo-setting-block mt-3" data-memo-section="{{ sec.key }}">
-                    <div class="memo-setting-row{% if sec.deleted %} is-deleted{% endif %}" data-setting-key="{{ sec.key }}">
-                        <div class="d-flex gap-2 align-items-center">
-                            <input
-                                type="text"
-                                class="form-control form-control-sm fw-bold"
-                                name="memo_label_{{ sec.key }}"
-                                form="areaEditForm"
-                                maxlength="40"
-                                value="{{ sec.label }}"
-                                data-key="{{ sec.key }}"
-                                data-default="{{ sec.default }}"
-                                aria-label="제목"
-                            />
-                            <input type="checkbox" class="d-none memo-hidden-flag" name="memo_hidden" value="{{ sec.key }}" form="areaEditForm"{% if sec.deleted %} checked{% endif %} />
-                            <button type="button" class="btn btn-outline-danger btn-sm memo-delete-btn">삭제</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm memo-restore-btn">복원</button>
-                        </div>
-                        {% if sec.content %}
-                        <textarea
-                            class="form-control form-control-sm mt-1"
-                            rows="2"
-                            data-sync="{{ sec.content }}"
-                            placeholder="내용 입력"
-                        ></textarea>
-                        {% endif %}
-                    </div>
-
-                    {% for item in sec.items %}
-                    <div class="memo-setting-row ms-3 mt-2{% if item.deleted %} is-deleted{% endif %}" data-setting-key="{{ item.key }}" data-parent="{{ sec.key }}">
-                        <div class="d-flex gap-2 align-items-center">
-                            <input
-                                type="text"
-                                class="form-control form-control-sm"
-                                name="memo_label_{{ item.key }}"
-                                form="areaEditForm"
-                                maxlength="40"
-                                value="{{ item.label }}"
-                                data-key="{{ item.key }}"
-                                data-default="{{ item.default }}"
-                                aria-label="항목 이름"
-                            />
-                            <input type="checkbox" class="d-none memo-hidden-flag" name="memo_hidden" value="{{ item.key }}" form="areaEditForm"{% if item.deleted %} checked{% endif %} />
-                            <button type="button" class="btn btn-outline-danger btn-sm memo-delete-btn">삭제</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm memo-restore-btn">복원</button>
-                        </div>
-                        <textarea
-                            class="form-control form-control-sm mt-1"
-                            rows="2"
-                            data-sync="{{ item.content }}"
-                            placeholder="내용 입력"
-                        ></textarea>
-                    </div>
-                    {% endfor %}
-
-                    <div class="memo-custom-list" data-section="{{ sec.key }}"></div>
-                    <button type="button" class="btn btn-outline-primary btn-sm ms-3 mt-2 memo-add-line" data-section="{{ sec.key }}">
-                        <i class="bi bi-plus-lg me-1"></i>줄 추가
-                    </button>
-                </div>
-                {% endfor %}
-            </div>
-            <div class="modal-footer">
-                {% if is_memo_admin %}
-                <button
-                    type="button"
-                    class="btn btn-outline-primary btn-sm me-auto"
-                    id="memoDefaultSaveBtn"
-                    data-url="{% url 'manning:memo_default_save' session.id %}"
-                    title="현재 제목·항목 구성을 이 근무지의 기본값으로 저장 (입력 내용 제외)"
-                >
-                    기본값으로 저장
-                </button>
-                {% endif %}
-                <button
-                    type="button"
-                    class="btn btn-outline-secondary btn-sm"
-                    data-bs-dismiss="modal"
-                >
-                    닫기
-                </button>
-                <button
-                    type="button"
-                    class="btn btn-warning btn-sm fw-bold"
-                    id="memoSettingsSaveBtn"
-                >
-                    저장
-                </button>
-            </div>
-        </div>
-    </div>
-</div>
+<template id="memoCustomRowTemplate">
+    {% include "manning/partials/memo_custom_row.html" only %}
+</template>
 
 <template id="newAreaTemplate">
     <tr class="new-area-row area-row" data-position="LEFT">
@@ -1037,15 +1032,7 @@
                         class="form-check-input worker-select"
                         type="checkbox"
                     />
-                    <div class="flex-grow-1 text-truncate">{{ name }}</div>
-                    <span
-                        class="badge bg-success-subtle text-success worker-status d-none"
-                        >사용중</span
-                    >
-                    <span
-                        class="badge bg-danger-subtle text-danger worker-dup-status d-none"
-                        >중복</span
-                    >
+                    <div class="flex-grow-1 worker-roster-name">{{ name }}</div>
                 </div>
             </div>
             {% empty %}
@@ -1133,7 +1120,7 @@
                     <textarea
                         id="newAreaWorkersInput"
                         class="form-control auto-resize"
-                        rows="2"
+                        rows="1"
                         placeholder="예: 홍길동, 김철수"
                     ></textarea>
                 </div>

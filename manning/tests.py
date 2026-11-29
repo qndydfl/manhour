@@ -138,6 +138,49 @@ class WorkplaceIsolationTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertTrue(ManhourWorkSession.objects.filter(id=manhour_session.id).exists())
 
+    def test_memo_only_save_keeps_area_assignments(self):
+        area = SessionArea.objects.create(session=self.site_a_session, name="ENG 1")
+        worker = Manning.objects.create(area=area, worker_name="Worker A")
+        url = reverse("manning:area_bulk_edit", args=[self.site_a_session.id])
+        response = self.client.post(
+            url,
+            {
+                "save_scope": "memo",
+                "morning_tool": "Updated memo",
+                "memo_label_morning_tool": "Updated title",
+                "memo_hidden": ["sec_special"],
+                "memo_custom_section": ["sec_morning", "sec_morning", "sec_special"],
+                "memo_custom_label": ["추가 항목", "", "숨긴 항목"],
+                "memo_custom_text": ["추가한 내용", "제목 없이 입력한 내용", "복원용 내용"],
+                "area_id": [area.id],
+                "area_delete": [area.id],
+            },
+        )
+        self.assertRedirects(response, url, fetch_redirect_response=False)
+        self.site_a_session.refresh_from_db()
+        self.assertEqual(self.site_a_session.morning_tool, "Updated memo")
+        self.assertEqual(self.site_a_session.memo_labels["morning_tool"], "Updated title")
+        self.assertTrue(Manning.objects.filter(pk=worker.pk, area=area).exists())
+        edit = self.client.get(url)
+        self.assertContains(edit, "메모 저장 완료")
+        self.assertNotContains(edit, "전체 메모를 저장했습니다.")
+        self.assertNotContains(self.client.get(url), "메모 저장 완료")
+        self.assertContains(edit, 'settingsPanel.addEventListener("click"')
+        self.assertContains(edit, 'id="memoCustomRowTemplate"')
+        self.assertEqual(
+            edit.context["memo_custom"]["sec_morning"],
+            [
+                {"label": "추가 항목", "text": "추가한 내용"},
+                {"label": "", "text": "제목 없이 입력한 내용"},
+            ],
+        )
+        self.assertContains(edit, "추가한 내용")
+        self.assertEqual(
+            edit.context["memo_custom"]["sec_special"],
+            [{"label": "숨긴 항목", "text": "복원용 내용"}],
+        )
+        self.assertNotIn("복원용 내용", self.site_a_session.memo)
+
     def test_memo_items_can_be_deleted_and_custom_lines_added(self):
         url = reverse("manning:area_bulk_edit", args=[self.site_a_session.id])
         response = self.client.post(

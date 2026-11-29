@@ -198,6 +198,7 @@ def _memo_settings_sections(session):
         {
             **field(section),
             "items": [field(key) for key in children],
+            "custom": effective["custom"].get(section, []),
         }
         for section, children in MEMO_SECTION_CHILDREN.items()
     ]
@@ -225,13 +226,12 @@ def _parse_memo_settings_post(post, keep_text=True):
         if posted:
             settings[key] = posted
     hidden = _clean_memo_hidden(post.getlist("memo_hidden"))
-    expanded = _expand_memo_hidden(hidden)
     custom = {}
     sections = post.getlist("memo_custom_section")
     labels = post.getlist("memo_custom_label")
     texts = post.getlist("memo_custom_text")
     for idx, section in enumerate(sections):
-        if section not in MEMO_SECTION_CHILDREN or section in expanded:
+        if section not in MEMO_SECTION_CHILDREN:
             continue
         label = (labels[idx] if idx < len(labels) else "").strip()[:40]
         text = ""
@@ -1203,6 +1203,9 @@ class AreaBulkEditView(ManningSessionRequiredMixin, View):
             "afternoon_towing": memo_to_text(session.afternoon_towing),
             "special_note": memo_to_text(session.special_note),
         }
+        memo_just_saved = request.session.get("manning_memo_saved") == session.pk
+        if memo_just_saved:
+            request.session.pop("manning_memo_saved")
 
         return render(
             request,
@@ -1213,6 +1216,7 @@ class AreaBulkEditView(ManningSessionRequiredMixin, View):
                 "worker_names": list(worker_names),
                 "default_worker_names": list(default_worker_names),
                 "memo_values": memo_values,
+                "memo_just_saved": memo_just_saved,
                 "memo_labels": _get_memo_labels(session),
                 "memo_sections": _memo_settings_sections(session),
                 **_memo_display_state(session),
@@ -1298,6 +1302,8 @@ class AreaBulkEditView(ManningSessionRequiredMixin, View):
         esc_label = lambda key: escape(labels[key])
 
         def custom_lines(section):
+            if section in expanded_hidden:
+                return []
             lines = []
             for row in custom_rows.get(section, []):
                 body = to_html(escape(row["text"]))
@@ -1410,6 +1416,10 @@ class AreaBulkEditView(ManningSessionRequiredMixin, View):
                     "special_note",
                 ]
             )
+            if request.POST.get("save_scope") == "memo":
+                request.session["manning_memo_saved"] = session.pk
+                return redirect("manning:area_bulk_edit", session_id=session.id)
+
             for idx, area_id in enumerate(area_ids):
                 area = _get_area_or_404(request, area_id, session=session)
                 if str(area_id) in delete_ids:

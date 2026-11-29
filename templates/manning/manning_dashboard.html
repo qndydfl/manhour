@@ -69,7 +69,7 @@
 {% block css %}
 <link
     rel="stylesheet"
-    href="{% static 'css/manning/manning_dashboard.css' %}?v=20261024-2"
+    href="{% static 'css/manning/manning_dashboard.css' %}?v=20261024-3"
 />
 {% endblock css %} 
 
@@ -133,7 +133,7 @@
                         {% if session.important_process %}<div class="manning-dashboard-memo-value">{{ session.important_process|safe|linebreaksbr }}</div>{% endif %}
                         {% if memo_custom.sec_important %}
                         <div class="manning-dashboard-memo-lines">
-                            {% for c in memo_custom.sec_important %}<p>{% if c.label %}<span>{{ c.label }} :</span>{% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
+                            {% for c in memo_custom.sec_important %}<p>{% if c.label %}<span>{{ c.label }}:</span> {% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
                         </div>
                         {% endif %}
                     </section>
@@ -143,11 +143,11 @@
                     <section class="manning-dashboard-memo-item">
                         <strong class="manning-dashboard-memo-label">{{ memo_labels.sec_morning }}</strong>
                         <div class="manning-dashboard-memo-lines">
-                            {% if session.morning_tool %}<p><span>{{ memo_labels.morning_tool }} :</span>{{ session.morning_tool|safe|linebreaksbr }}</p>{% endif %}
-                            {% if session.morning_material %}<p><span>{{ memo_labels.morning_material }} :</span>{{ session.morning_material|safe|linebreaksbr }}</p>{% endif %}
-                            {% if session.morning_bench %}<p><span>{{ memo_labels.morning_bench }} :</span>{{ session.morning_bench|safe|linebreaksbr }}</p>{% endif %}
-                            {% if session.morning_towing %}<p><span>{{ memo_labels.morning_towing }} :</span>{{ session.morning_towing|safe|linebreaksbr }}</p>{% endif %}
-                            {% for c in memo_custom.sec_morning %}<p>{% if c.label %}<span>{{ c.label }} :</span>{% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
+                            {% if session.morning_tool %}<p><span>{{ memo_labels.morning_tool }}:</span> {{ session.morning_tool|safe|linebreaksbr }}</p>{% endif %}
+                            {% if session.morning_material %}<p><span>{{ memo_labels.morning_material }}:</span> {{ session.morning_material|safe|linebreaksbr }}</p>{% endif %}
+                            {% if session.morning_bench %}<p><span>{{ memo_labels.morning_bench }}:</span> {{ session.morning_bench|safe|linebreaksbr }}</p>{% endif %}
+                            {% if session.morning_towing %}<p><span>{{ memo_labels.morning_towing }}:</span> {{ session.morning_towing|safe|linebreaksbr }}</p>{% endif %}
+                            {% for c in memo_custom.sec_morning %}<p>{% if c.label %}<span>{{ c.label }}:</span> {% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
                         </div>
                     </section>
                     {% endif %}
@@ -156,10 +156,10 @@
                     <section class="manning-dashboard-memo-item">
                         <strong class="manning-dashboard-memo-label">{{ memo_labels.sec_afternoon }}</strong>
                         <div class="manning-dashboard-memo-lines">
-                            {% if session.afternoon_cleanup %}<p><span>{{ memo_labels.afternoon_cleanup }} :</span>{{ session.afternoon_cleanup|safe|linebreaksbr }}</p>{% endif %}
-                            {% if session.afternoon_card %}<p><span>{{ memo_labels.afternoon_card }} :</span>{{ session.afternoon_card|safe|linebreaksbr }}</p>{% endif %}
-                            {% if session.afternoon_towing %}<p><span>{{ memo_labels.afternoon_towing }} :</span>{{ session.afternoon_towing|safe|linebreaksbr }}</p>{% endif %}
-                            {% for c in memo_custom.sec_afternoon %}<p>{% if c.label %}<span>{{ c.label }} :</span>{% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
+                            {% if session.afternoon_cleanup %}<p><span>{{ memo_labels.afternoon_cleanup }}:</span> {{ session.afternoon_cleanup|safe|linebreaksbr }}</p>{% endif %}
+                            {% if session.afternoon_card %}<p><span>{{ memo_labels.afternoon_card }}:</span> {{ session.afternoon_card|safe|linebreaksbr }}</p>{% endif %}
+                            {% if session.afternoon_towing %}<p><span>{{ memo_labels.afternoon_towing }}:</span> {{ session.afternoon_towing|safe|linebreaksbr }}</p>{% endif %}
+                            {% for c in memo_custom.sec_afternoon %}<p>{% if c.label %}<span>{{ c.label }}:</span> {% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
                         </div>
                     </section>
                     {% endif %}
@@ -170,7 +170,7 @@
                         {% if session.special_note %}<div class="manning-dashboard-memo-value">{{ session.special_note|safe|linebreaksbr }}</div>{% endif %}
                         {% if memo_custom.sec_special %}
                         <div class="manning-dashboard-memo-lines">
-                            {% for c in memo_custom.sec_special %}<p>{% if c.label %}<span>{{ c.label }} :</span>{% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
+                            {% for c in memo_custom.sec_special %}<p>{% if c.label %}<span>{{ c.label }}:</span> {% endif %}{{ c.text|linebreaksbr }}</p>{% endfor %}
                         </div>
                         {% endif %}
                     </section>
