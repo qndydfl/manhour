@@ -323,6 +323,8 @@ body.worker-panel-open .manning-main {
 
 .area-row textarea.form-control,
 #newAreaWorkersInput {
+    color: #011e8f !important;
+    font-weight: 700;
     min-height: 38px;
     line-height: 1.45;
     resize: none;
