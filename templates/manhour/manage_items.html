@@ -1,21 +1,11 @@
 {% extends "manhour/base/result_base.html" %} 
 {% load static %} 
-
-{% load widget_tweaks %}
-
-{% block title %} Manage Items | Manhour {% endblock title %}
-
-{% block body_class %}manage-items-body{% endblock body_class %}
+{% load widget_tweaks %} {% block title %} Manage Items | Manhour {% endblock title %}
+{% block body_class %}manage-items-body{% endblock body_class %} 
 
 {% block css %}
-<link
-    rel="stylesheet"
-    href="{% static 'css/dialog.css' %}?v=20260827-1"
-/>
-<link
-    rel="stylesheet"
-    href="{% static 'css/master_data.css' %}?v=20261124-3"
-/>
+<link rel="stylesheet" href="{% static 'css/dialog.css' %}?v=20260827-1" />
+<link rel="stylesheet" href="{% static 'css/master_data.css' %}?v=20261124-3" />
 <link
     rel="stylesheet"
     href="{% static 'css/manage_items.css' %}?v=20261128-1"
@@ -44,11 +34,13 @@
     });
 </script>
 
-<script defer src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script
+    defer
+    src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"
+></script>
 <script defer src="{% static 'js/paste_data.js' %}?v=20260831-1"></script>
 <script defer src="{% static 'js/manage_items.js' %}?v=20261123-9"></script>
 {% endblock js %} 
-
 
 {% block content %}
 <header class="assignment-topbar manage-items-topbar">
@@ -126,7 +118,7 @@
                 class="assignment-topbar-btn"
                 title="결과 보기"
             >
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-chevron-left"></i>
                 <span>배정 현황</span>
             </a>
             <a
@@ -152,7 +144,12 @@
             action="{% url 'manhour:manage_items' session.id %}"
         >
             {% csrf_token %} {{ formset.management_form }}
-            <input type="hidden" name="submit_intent" id="submit-intent" value="" />
+            <input
+                type="hidden"
+                name="submit_intent"
+                id="submit-intent"
+                value=""
+            />
 
             <div class="manage-config-grid">
                 <div class="manage-config-item manage-limit-item">
@@ -162,7 +159,9 @@
                                 <i class="bi bi-person-gear"></i>
                                 작업자 : 근무 한도
                             </span>
-                            <span class="manage-config-note"> 직비에만 적용 </span>
+                            <span class="manage-config-note">
+                                직비에만 적용
+                            </span>
                         </div>
 
                         <div class="card-body p-0">
@@ -175,11 +174,14 @@
                                     data-worker-limit-source
                                     spellcheck="false"
                                     placeholder="예: 홍길동: 8, 김철수: 7.5, 이영희: 6"
-                                >{{ worker_names_str }}</textarea>
+                                >
+{{ worker_names_str }}</textarea
+                                >
                             </div>
                             <div class="worker-limit-help-text">
-                                쉼표로 구분하여 옆으로 입력하세요. 줄바꿈도 사용할 수
-                                있으며 형식은 이름 또는 이름: 시간입니다.
+                                쉼표로 구분하여 옆으로 입력하세요. 줄바꿈도
+                                사용할 수 있으며 형식은 이름 또는 이름:
+                                시간입니다.
                             </div>
                             <div
                                 class="worker-limit-duplicate-notice d-none"
@@ -196,7 +198,8 @@
                         <div class="manage-reorder-guide">
                             <i class="bi bi-tools" aria-hidden="true"></i>
                             <span>
-                                각 행의 <strong>⋮⋮</strong>&nbsp;&nbsp;이 부분을 마우스로 잡고 이동해 순서를 수정하세요.
+                                각 행의 <strong>⋮⋮</strong>&nbsp;&nbsp;이 부분을
+                                마우스로 잡고 이동해 순서를 수정하세요.
                             </span>
                         </div>
                         <div class="mh-adjust-toolbar-copy">
@@ -204,7 +207,9 @@
                                 <i class="bi bi-pencil-square"></i>
                                 M/H 수정 방식
                             </span>
-                            <small>오른쪽 선택해서 적용할 방식을 선택하세요</small>
+                            <small
+                                >오른쪽 선택해서 적용할 방식을 선택하세요</small
+                            >
                         </div>
                         <div class="mh-adjust-control">
                             <select
@@ -252,9 +257,7 @@
                                     <th class="col-op">OP</th>
                                     <th class="col-desc">작업 내용</th>
                                     <th class="col-mh">Plan M/H</th>
-                                    <th class="col-mh-adjust">
-                                        수정 M/H
-                                    </th>
+                                    <th class="col-mh-adjust">수정 M/H</th>
                                     <th
                                         class="bg-primary bg-opacity-10 text-primary col-assign"
                                     >
@@ -264,12 +267,16 @@
                             </thead>
 
                             <tbody>
-                                {% for form in formset %} {% ifchanged form.instance.gibun_input %}
+                                {% for form in formset %} {% ifchanged
+                                form.instance.gibun_input %}
                                 <tr
                                     class="table-secondary border-bottom border-secondary group-header"
                                     data-gibun="{{ form.instance.gibun_input|escape }}"
                                 >
-                                    <td colspan="9" class="text-start py-2 px-3">
+                                    <td
+                                        colspan="9"
+                                        class="text-start py-2 px-3"
+                                    >
                                         <div
                                             class="d-flex align-items-center justify-content-between flex-wrap gap-2"
                                         >
@@ -277,9 +284,13 @@
                                                 <i
                                                     class="bi bi-airplane-engines-fill me-2"
                                                 ></i>
-                                                {{ form.instance.gibun_input|default:"(기번 없음)" }}
+                                                {{
+                                                form.instance.gibun_input|default:"(기번
+                                                없음)" }}
                                             </div>
-                                            <div class="d-flex align-items-center gap-2">
+                                            <div
+                                                class="d-flex align-items-center gap-2"
+                                            >
                                                 <div
                                                     class="gibun-reorder-controls"
                                                     role="group"
@@ -293,7 +304,9 @@
                                                         title="기번 위로 이동"
                                                         aria-label="기번 그룹 위로 이동"
                                                     >
-                                                        <i class="bi bi-arrow-up-circle-fill fs-5"></i>
+                                                        <i
+                                                            class="bi bi-arrow-up-circle-fill fs-5"
+                                                        ></i>
                                                     </button>
                                                     <button
                                                         type="button"
@@ -303,7 +316,9 @@
                                                         title="기번 아래로 이동"
                                                         aria-label="기번 그룹 아래로 이동"
                                                     >
-                                                        <i class="bi bi-arrow-down-circle-fill fs-5"></i>
+                                                        <i
+                                                            class="bi bi-arrow-down-circle-fill fs-5"
+                                                        ></i>
                                                     </button>
                                                 </div>
                                                 <div
@@ -315,7 +330,9 @@
                                                         id="chk_group_{{ forloop.counter }}"
                                                         data-gibun="{{ form.instance.gibun_input|escape }}"
                                                         onclick="
-                                                            toggleGroupDelete(this)
+                                                            toggleGroupDelete(
+                                                                this,
+                                                            )
                                                         "
                                                         aria-label="그룹 전체 삭제 토글"
                                                     />
@@ -342,7 +359,9 @@
                                 >
                                     <td class="text-danger col-delete">
                                         <div class="d-none">
-                                            {{ form.id }} {% for hidden in form.hidden_fields %} {{ hidden }} {% endfor %}
+                                            {{ form.id }} {% for hidden in
+                                            form.hidden_fields %} {{ hidden }}
+                                            {% endfor %}
                                             <input
                                                 type="hidden"
                                                 name="{{ form.prefix }}-ordering"
@@ -364,7 +383,9 @@
                                         </div>
 
                                         {% if form.instance.pk %}
-                                        <div class="d-flex align-items-center justify-content-center gap-2">
+                                        <div
+                                            class="d-flex align-items-center justify-content-center gap-2"
+                                        >
                                             <div class="d-none">
                                                 {{ form.DELETE }}
                                             </div>
@@ -408,27 +429,45 @@
                                     </td>
 
                                     <td class="col-gibun">
-                                        {% render_field form.gibun_input class="table-input fw-bold gibun-current-input" placeholder="기번" readonly="readonly" tabindex="-1" aria-readonly="true" %}
-                                        <span class="order-moved-indicator{% if not form.instance.is_order_moved %} d-none{% endif %}">
-                                            <i class="bi bi-arrows-move" aria-hidden="true"></i>
+                                        {% render_field form.gibun_input
+                                        class="table-input fw-bold
+                                        gibun-current-input" placeholder="기번"
+                                        readonly="readonly" tabindex="-1"
+                                        aria-readonly="true" %}
+                                        <span
+                                            class="order-moved-indicator{% if not form.instance.is_order_moved %} d-none{% endif %}"
+                                        >
+                                            <i
+                                                class="bi bi-arrows-move"
+                                                aria-hidden="true"
+                                            ></i>
                                             순서 이동
                                         </span>
                                     </td>
 
                                     <td class="col-wo">
-                                        {% render_field form.work_order class="table-input font-monospace" placeholder="WO" %}
+                                        {% render_field form.work_order
+                                        class="table-input font-monospace"
+                                        placeholder="WO" %}
                                     </td>
 
                                     <td class="col-op">
-                                        {% render_field form.op class="table-input" placeholder="OP" %}
+                                        {% render_field form.op
+                                        class="table-input" placeholder="OP" %}
                                     </td>
 
                                     <td class="col-desc">
-                                        {% render_field form.description class="table-input desc-one-line" placeholder="작업 내용" %}
+                                        {% render_field form.description
+                                        class="table-input desc-one-line"
+                                        placeholder="작업 내용" %}
                                     </td>
 
                                     <td class="col-mh">
-                                        {% render_field form.work_mh class="table-input text-end fw-bold text-primary plan-mh-input" step="0.1" readonly="readonly" tabindex="-1" aria-readonly="true" %}
+                                        {% render_field form.work_mh
+                                        class="table-input text-end fw-bold
+                                        text-primary plan-mh-input" step="0.1"
+                                        readonly="readonly" tabindex="-1"
+                                        aria-readonly="true" %}
                                     </td>
 
                                     <td class="col-mh-adjust">
@@ -449,7 +488,10 @@
                                     <td
                                         class="bg-primary bg-opacity-10 col-assign mb-0"
                                     >
-                                        {% render_field form.assigned_text class="table-input fw-bold text-dark bg-transparent js-assigned-text" placeholder="이름 입력" %}
+                                        {% render_field form.assigned_text
+                                        class="table-input fw-bold text-dark
+                                        bg-transparent js-assigned-text"
+                                        placeholder="이름 입력" %}
                                     </td>
                                 </tr>
                                 {% empty %}
@@ -470,7 +512,12 @@
         </form>
     </div>
 
-    <div class="modal fade" id="pasteDataModal" tabindex="-1" aria-hidden="true">
+    <div
+        class="modal fade"
+        id="pasteDataModal"
+        tabindex="-1"
+        aria-hidden="true"
+    >
         <div
             class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"
         >
@@ -520,7 +567,8 @@
                                 class="instruction-box p-3 rounded-3 mb-4 bg-light border"
                             >
                                 <h6 class="fw-bold text-primary mb-2">
-                                    <i class="bi bi-info-circle me-1"></i>데이터 순서 (엑셀 컬럼)
+                                    <i class="bi bi-info-circle me-1"></i>데이터
+                                    순서 (엑셀 컬럼)
                                 </h6>
                                 <div
                                     class="d-flex flex-wrap gap-2 font-monospace small text-dark align-items-center"
@@ -560,7 +608,9 @@
                             <form id="pasteForm">
                                 {% csrf_token %}
 
-                                <div class="table-responsive mb-4 border rounded-3">
+                                <div
+                                    class="table-responsive mb-4 border rounded-3"
+                                >
                                     <table
                                         class="table table-bordered text-center align-middle mb-0 smart-table"
                                         id="gridTable"
@@ -587,7 +637,8 @@
                                             onclick="addRow()"
                                             class="btn btn-light w-100 fw-bold border text-muted rounded-pill"
                                         >
-                                            <i class="bi bi-plus-lg"></i> 줄 추가
+                                            <i class="bi bi-plus-lg"></i> 줄
+                                            추가
                                         </button>
                                     </div>
 
@@ -622,7 +673,10 @@
                             <div
                                 class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2"
                             >
-                                <div class="input-group" style="max-width: 320px">
+                                <div
+                                    class="input-group"
+                                    style="max-width: 320px"
+                                >
                                     <span class="input-group-text bg-light">
                                         <i class="bi bi-search"></i>
                                     </span>
@@ -682,8 +736,5 @@
     </div>
 </main>
 
-{% include "manhour/partials/data_confirm_dialog.html" %}
-
-{% endblock content %} 
-
+{% include "manhour/partials/data_confirm_dialog.html" %} {% endblock content %}
 {% block footer %}{% endblock footer %}

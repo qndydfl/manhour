@@ -12,7 +12,10 @@
 {% block body_class %}cb-open-body{% endblock body_class %}
 
 {% block css %}
-<link rel="stylesheet" href="{% static 'css/bookmarks/cb_header_brand.css' %}?v=9" />
+<link
+    rel="stylesheet"
+    href="{% static 'css/bookmarks/cb_header_brand.css' %}?v=9"
+/>
 <link
     rel="stylesheet"
     href="{% static 'css/bookmarks/cb_grid_editor.css' %}?v=20260919-1"
@@ -34,18 +37,18 @@
     defer
     src="{% static 'js/bookmarks/cb_open_list.js' %}?v=20261121-3"
 ></script>
-{% endblock js %} 
-
-{% block content %}
+{% endblock js %} {% block content %}
 <header class="cb-open-topbar">
     <div class="cb-open-topbar-inner cb-shared-topbar-inner">
         <!-- 브랜드 -->
-        {% url 'bookmarks:cb_template_library' as cb_brand_url %}
-        {% if template_manage_mode %}
-        {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-clipboard2-check" brand_title="기종별 C/B 템플릿" brand_subtitle="수정 · 삭제 · 출력" only %}
-        {% else %}
-        {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-clipboard2-check" brand_title="C/B OPEN LIST" brand_subtitle="Maintenance Operations" only %}
-        {% endif %}
+        {% url 'bookmarks:cb_template_library' as cb_brand_url %} {% if
+        template_manage_mode %} {% include
+        "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url
+        brand_icon="bi-clipboard2-check" brand_title="기종별 C/B 템플릿"
+        brand_subtitle="수정 · 삭제 · 출력" only %} {% else %} {% include
+        "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url
+        brand_icon="bi-clipboard2-check" brand_title="C/B OPEN LIST"
+        brand_subtitle="Maintenance Operations" only %} {% endif %}
 
         <!-- 상단 버튼 -->
         <div class="cb-open-top-actions">
@@ -56,20 +59,26 @@
                 data-library-url="{% url 'bookmarks:cb_template_library' %}"
                 data-aircraft-url-template="{% url 'bookmarks:cb_aircraft_home' '__AIRCRAFT__' %}"
             >
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-chevron-left"></i>
                 <span>기종 메뉴</span>
             </a>
             {% if template_manage_mode %}
             <button
                 type="button"
                 id="cbOpenManagedTemplateUpdate"
-                class="cb-open-top-btn  cb-open-top-btn-secondary"
+                class="cb-open-top-btn cb-open-top-btn-secondary"
                 data-api-url="{% url 'bookmarks:cb_templates' %}"
-                {% if selected_template_id %}hidden{% endif %}
+                {%
+                if
+                selected_template_id
+                %}hidden{%
+                endif
+                %}
             >
                 <i class="bi bi-floppy"></i>
                 <span
-                    >{% if selected_template_id %}수정 내용 저장{% else %}새 템플릿 저장{% endif %}</span
+                    >{% if selected_template_id %}수정 내용 저장{% else %}새
+                    템플릿 저장{% endif %}</span
                 >
             </button>
             {% else %}
@@ -106,23 +115,54 @@
             </button>
 
             <div class="dropdown cb-open-tools-menu">
-                <button class="cb-open-top-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                <button
+                    class="cb-open-top-btn dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false"
+                >
                     <i class="bi bi-sliders"></i><span>도구</span>
                 </button>
-                <div class="dropdown-menu dropdown-menu-end cb-open-tools-dropdown">
-                    <button type="button" id="cbOpenListPreview" class="dropdown-item">
-                        <i class="bi bi-file-earmark-text"></i><span>A4 미리보기</span>
+                <div
+                    class="dropdown-menu dropdown-menu-end cb-open-tools-dropdown"
+                >
+                    <button
+                        type="button"
+                        id="cbOpenListPreview"
+                        class="dropdown-item"
+                    >
+                        <i class="bi bi-file-earmark-text"></i
+                        ><span>A4 미리보기</span>
                     </button>
-                    <button type="button" id="cbOpenListClear" class="dropdown-item cb-open-tool-danger">
-                        <i class="bi bi-arrow-counterclockwise"></i><span>문서 초기화</span>
+                    <button
+                        type="button"
+                        id="cbOpenListClear"
+                        class="dropdown-item cb-open-tool-danger"
+                    >
+                        <i class="bi bi-arrow-counterclockwise"></i
+                        ><span>문서 초기화</span>
                     </button>
                     {% if template_manage_mode %}
-                    <button type="button" id="cbOpenManagedTemplateDelete" class="dropdown-item cb-open-tool-danger" {% if not selected_template_id %}disabled{% endif %}>
+                    <button
+                        type="button"
+                        id="cbOpenManagedTemplateDelete"
+                        class="dropdown-item cb-open-tool-danger"
+                        {%
+                        if
+                        not
+                        selected_template_id
+                        %}disabled{%
+                        endif
+                        %}
+                    >
                         <i class="bi bi-trash3"></i><span>템플릿 삭제</span>
                     </button>
-                    {% endif %}
-                    {% if can_manage_cb %}
-                    <button type="button" id="cbOpenListSettings" class="dropdown-item">
+                    {% endif %} {% if can_manage_cb %}
+                    <button
+                        type="button"
+                        id="cbOpenListSettings"
+                        class="dropdown-item"
+                    >
                         <i class="bi bi-gear"></i><span>문서 설정</span>
                     </button>
                     {% endif %}
@@ -130,7 +170,12 @@
             </div>
 
             <!-- 홈 -->
-            <a href="{% url 'bookmarks:cb_template_library' %}" class="cb-open-top-btn cb-open-home-btn" aria-label="C/B 홈" title="C/B 홈">
+            <a
+                href="{% url 'bookmarks:cb_template_library' %}"
+                class="cb-open-top-btn cb-open-home-btn"
+                aria-label="C/B 홈"
+                title="C/B 홈"
+            >
                 <i class="bi bi-house"></i>
             </a>
         </div>
@@ -152,7 +197,16 @@
 
                 {% for aircraft_model in aircraft_models %}
 
-                <option value="{{ aircraft_model }}" {% if aircraft_model == back_aircraft_model %}selected{% endif %}>
+                <option
+                    value="{{ aircraft_model }}"
+                    {%
+                    if
+                    aircraft_model=""
+                    ="back_aircraft_model"
+                    %}selected{%
+                    endif
+                    %}
+                >
                     {{ aircraft_model }}
                 </option>
 
@@ -179,7 +233,13 @@
                     inputmode="numeric"
                     autocomplete="off"
                     placeholder="0000"
-                    {% if not template_manage_mode %}required{% endif %}
+                    {%
+                    if
+                    not
+                    template_manage_mode
+                    %}required{%
+                    endif
+                    %}
                 />
             </div>
         </div>
@@ -212,9 +272,7 @@
 <main class="cb-open-page">
     {% if request.GET.from_template != "1" %}
     <div class="cb-open-input-tools">
-
         <section class="cb-open-paste-card">
-
             <div class="cb-open-paste-head">
                 <div>
                     <strong>
@@ -223,17 +281,18 @@
                     </strong>
 
                     <small>
-                        Airbus 표 또는 Boeing 데이터를 붙여넣은 후
-                        입력 하기 버튼을 누르면 C/B 표에 추가됩니다.
+                        Airbus 표 또는 Boeing 데이터를 붙여넣은 후 입력 하기
+                        버튼을 누르면 C/B 표에 추가됩니다.
                     </small>
                 </div>
 
                 <div class="cb-open-paste-map">
-                    <span>Airbus: Panel 있는 줄 부터 복사<br/>
-                        (예: PANEL	DESIGNATION	FIN	LOCATION)
+                    <span
+                        >Airbus: Panel 있는 줄 부터 복사<br />
+                        (예: PANEL DESIGNATION FIN LOCATION)
                     </span>
                     <span>
-                        Boeing: Panel 번호가 있는 앞쪽 첫 번째 줄 부터 복사<br/>
+                        Boeing: Panel 번호가 있는 앞쪽 첫 번째 줄 부터 복사<br />
                         (예: Right Power Management Panel, P210)
                     </span>
                 </div>
@@ -250,7 +309,8 @@
                 class="cb-open-text d-flex flex-wrap align-items-center justify-content-between gap-2 mt-2"
             >
                 <small>
-                    직접 입력시: 예: P110, P 23, , L ENG T/R CTRL&#10;여러 건은 한 줄에 하나씩 입력하세요.<br/>
+                    직접 입력시: 예: P110, P 23, , L ENG T/R CTRL&#10;여러 건은
+                    한 줄에 하나씩 입력하세요.<br />
                     FIN이 없으면 쉼표 사이를 비워 주세요.
                 </small>
 
@@ -271,43 +331,31 @@
                 data-template-api="{% url 'bookmarks:cb_templates' %}"
                 hidden
             ></div>
-
         </section>
         <section class="cb-open-template-import-card">
-
             <div class="cb-open-template-import-head">
-
                 <div>
                     <span class="cb-open-tool-eyebrow">
                         AIRCRAFT TEMPLATE
                     </span>
 
-                    <strong>
-                        템플릿 가져오기
-                    </strong>
+                    <strong> 템플릿 가져오기 </strong>
 
-                    <p>
-                        현재 선택한 기종에 저장된
-                        C/B 템플릿을 불러옵니다.
-                    </p>
+                    <p>현재 선택한 기종에 저장된 C/B 템플릿을 불러옵니다.</p>
                 </div>
 
                 <div class="cb-open-template-import-icon">
                     <i class="bi bi-collection"></i>
                 </div>
-
             </div>
 
             <div class="cb-open-template-import-control">
-
                 <select
                     id="cbOpenTemplateSelect"
                     class="form-select"
                     aria-label="C/B 템플릿 선택"
                 >
-                    <option value="">
-                        템플릿을 선택하세요
-                    </option>
+                    <option value="">템플릿을 선택하세요</option>
                 </select>
 
                 <button
@@ -319,7 +367,6 @@
                     <i class="bi bi-box-arrow-in-down"></i>
                     가져오기
                 </button>
-
             </div>
 
             <div
@@ -327,28 +374,53 @@
                 class="cb-open-template-import-status"
                 aria-live="polite"
             ></div>
-
         </section>
-
     </div>
     {% endif %}
 
     <div class="cb-open-table-heading">
         <div>
             <strong>C/B OPEN LIST DATA</strong>
-            <small>필요한 행을 선택하여 이동, 삭제하거나 새 행을 추가할 수 있습니다.</small>
+            <small
+                >필요한 행을 선택하여 이동, 삭제하거나 새 행을 추가할 수
+                있습니다.</small
+            >
         </div>
         <div class="cb-open-table-actions">
-            <button id="cbOpenRowFilterPanelToggle" type="button" class="btn btn-outline-secondary btn-sm" aria-label="문서 항목 필터" aria-pressed="false" disabled>
+            <button
+                id="cbOpenRowFilterPanelToggle"
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                aria-label="문서 항목 필터"
+                aria-pressed="false"
+                disabled
+            >
                 <i class="bi bi-funnel"></i><span>문서 항목 필터</span>
             </button>
-            <button id="cbOpenGridToolsToggle" type="button" class="btn btn-outline-secondary btn-sm" aria-label="표 편집 도구" aria-pressed="false">
+            <button
+                id="cbOpenGridToolsToggle"
+                type="button"
+                class="btn btn-outline-secondary btn-sm"
+                aria-label="표 편집 도구"
+                aria-pressed="false"
+            >
                 <i class="bi bi-tools"></i><span>표 편집 도구</span>
             </button>
-            <button id="cbOpenDeleteSelected" type="button" class="btn btn-outline-danger btn-sm" aria-label="선택 삭제" disabled>
+            <button
+                id="cbOpenDeleteSelected"
+                type="button"
+                class="btn btn-outline-danger btn-sm"
+                aria-label="선택 삭제"
+                disabled
+            >
                 <i class="bi bi-trash3"></i><span>선택 삭제</span>
             </button>
-            <button id="cbOpenListAddRow" type="button" class="btn btn-outline-primary btn-sm" aria-label="행 추가">
+            <button
+                id="cbOpenListAddRow"
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                aria-label="행 추가"
+            >
                 <i class="bi bi-plus-lg"></i><span>행 추가</span>
             </button>
         </div>
@@ -663,7 +735,10 @@
                     value="today"
                     checked
                 />
-                <span><strong>현재 날짜</strong><small id="cbOpenBulkTodayLabel"></small></span>
+                <span
+                    ><strong>현재 날짜</strong
+                    ><small id="cbOpenBulkTodayLabel"></small
+                ></span>
             </label>
             <label class="cb-open-bulk-choice">
                 <input
@@ -672,7 +747,10 @@
                     name="cb_open_bulk_date_mode"
                     value="custom"
                 />
-                <span><strong>날짜 선택</strong><small>원하는 날짜를 직접 선택합니다.</small></span>
+                <span
+                    ><strong>날짜 선택</strong
+                    ><small>원하는 날짜를 직접 선택합니다.</small></span
+                >
             </label>
             <input
                 id="cbOpenBulkDateValue"
@@ -691,19 +769,38 @@
                     maxlength="200"
                     placeholder="예: AV, ELEC, ENGINE"
                 />
-                <button id="cbOpenBulkShopAdd" type="button" class="btn btn-outline-primary">
+                <button
+                    id="cbOpenBulkShopAdd"
+                    type="button"
+                    class="btn btn-outline-primary"
+                >
                     추가
                 </button>
             </div>
             <small>쉼표로 여러 W/SHOP을 한 번에 등록할 수 있습니다.</small>
-            <select id="cbOpenBulkShopSelect" class="form-select" size="5" aria-label="W/SHOP 선택"></select>
-            <button id="cbOpenBulkShopRemove" type="button" class="btn btn-sm btn-outline-danger">
+            <select
+                id="cbOpenBulkShopSelect"
+                class="form-select"
+                size="5"
+                aria-label="W/SHOP 선택"
+            ></select>
+            <button
+                id="cbOpenBulkShopRemove"
+                type="button"
+                class="btn btn-sm btn-outline-danger"
+            >
                 선택 항목 삭제
             </button>
         </section>
 
         <footer>
-            <button id="cbOpenBulkCancel" type="button" class="btn btn-outline-secondary">취소</button>
+            <button
+                id="cbOpenBulkCancel"
+                type="button"
+                class="btn btn-outline-secondary"
+            >
+                취소
+            </button>
             <button id="cbOpenBulkApply" type="button" class="btn btn-primary">
                 <i class="bi bi-check2-circle"></i> 전체 적용
             </button>
@@ -874,8 +971,8 @@
             </button>
         </div>
         <small class="cb-open-row-filter-help"
-            >FOR FIN 키워드를 검색하면 다음 FOR FIN 제목 전까지 선택되며,
-            첫 FOR FIN 위의 공통 C/B는 항상 함께 표시됩니다.</small
+            >FOR FIN 키워드를 검색하면 다음 FOR FIN 제목 전까지 선택되며, 첫 FOR
+            FIN 위의 공통 C/B는 항상 함께 표시됩니다.</small
         >
         <div
             id="cbOpenRowFilterList"
@@ -892,7 +989,6 @@
     id="cbOpenSettingsPanel"
     aria-labelledby="cbOpenSettingsTitle"
 >
-    
     <div class="offcanvas-header cb-open-settings-header">
         <div class="cb-open-settings-heading">
             <div class="cb-open-settings-icon">
@@ -1024,7 +1120,9 @@
                 <label for="cbOpenDateFormat">DATE 표시 형식</label>
                 <select id="cbOpenDateFormat" class="form-select">
                     <option value="ddMMMyy">26OCT26 · DDMMMYY</option>
-                    <option value="yyyyMMddDots">2026.10.26 · YYYY.MM.DD</option>
+                    <option value="yyyyMMddDots">
+                        2026.10.26 · YYYY.MM.DD
+                    </option>
                     <option value="ddMMyyDots">26.10.26 · DD.MM.YY</option>
                 </select>
                 <small>OPEN DATE와 CLOSE DATE에 함께 적용됩니다.</small>
@@ -1462,5 +1560,4 @@
         </button>
     </div>
 </div>
-{% endif %} 
-{% endblock content %}
+{% endif %} {% endblock content %}

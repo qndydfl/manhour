@@ -1,10 +1,12 @@
 {% extends "manhour/base/result_base.html" %} 
 {% load static %} 
-
 {% block title %} Workforce Editor | {{ session.name }} {% endblock title %} 
 
 {% block css %}
-<link rel="stylesheet" href="{% static 'css/workforce_editor.css' %}?v=20261126-1" />
+<link
+    rel="stylesheet"
+    href="{% static 'css/workforce_editor.css' %}?v=20261126-1"
+/>
 <link
     rel="stylesheet"
     href="{% static 'css/worker_duplicate_warning.css' %}?v=20260830-1"
@@ -62,7 +64,6 @@
 </script>
 {% endblock js %} 
 
-
 {% block content %}
 
 <header class="assignment-topbar">
@@ -102,7 +103,7 @@
                 href="{% url 'manhour:result_view' session.id %}"
                 class="assignment-topbar-btn"
             >
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-chevron-left"></i>
                 <span>배정 현황</span>
             </a>
 
@@ -173,7 +174,9 @@
                             data-worker-duplicate-input
                             data-worker-duplicate-separators="lines"
                             data-worker-duplicate-warning="editWorkerDuplicateWarning"
-                        >{{ worker_names_str }}</textarea>
+                        >
+{{ worker_names_str }}</textarea
+                        >
 
                         <div
                             id="editWorkerDuplicateWarning"

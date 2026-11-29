@@ -1,19 +1,14 @@
 {% extends "manhour/base/result_base.html" %} 
 {% load static %} 
-
 {% block title %} Edit Master Data | Manhour {% endblock title %} 
 
 {% block css %}
-<link
-    rel="stylesheet"
-    href="{% static 'css/master_data.css' %}?v=20261014-4"
-/>
+<link rel="stylesheet" href="{% static 'css/master_data.css' %}?v=20261014-4" />
 {% endblock css %} 
 
 {% block js %}
 <script defer src="{% static 'js/master_data_edit.js' %}?v=20260829-1"></script>
-{% endblock js %}
-
+{% endblock js %} 
 
 {% block content %}
 
@@ -78,7 +73,7 @@
                 href="{% url 'manhour:master_data_list' %}"
                 class="assignment-topbar-btn"
             >
-                <i class="bi bi-arrow-left"></i>
+                <i class="bi bi-chevron-left"></i>
 
                 <span> 마스터 데이터 </span>
             </a>
@@ -94,9 +89,8 @@
 
 <main class="master-v2-page master-v2-edit-page">
     <form id="masterDataEditForm" method="POST">
-        {% csrf_token %} 
-        {{ formset.management_form }} 
-        {% if formset.non_form_errors %}
+        {% csrf_token %} {{ formset.management_form }} {% if
+        formset.non_form_errors %}
 
         <div class="alert alert-danger">{{ formset.non_form_errors }}</div>
 
@@ -222,7 +216,6 @@
                 있습니다.
             </footer>
         </section>
-        
     </form>
 </main>
 

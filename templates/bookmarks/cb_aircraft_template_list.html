@@ -1,28 +1,42 @@
-{% extends "manhour/base/result_base.html" %}
-{% load static %}
-{% block title %}{{ aircraft_model }} 저장 템플릿{% endblock title %}
-{% block body_class %}cb-library-body{% endblock body_class %}
-
-{% block css %}{{ block.super }}
-<link rel="stylesheet" href="{% static 'css/bookmarks/cb_header_brand.css' %}?v=9" />
-<link rel="stylesheet" href="{% static 'css/bookmarks/cb_library.css' %}?v=20261015-2" />
-<link rel="stylesheet" href="{% static 'css/bookmarks/cb_template_library.css' %}?v=20261015-5" />
-{% endblock css %}
-
-{% block js %}{{ block.super }}
-<script src="{% static 'js/bookmarks/cb_aircraft_home.js' %}?v=20261015-1" defer></script>
-{% endblock js %}
-
-{% block content %}
+{% extends "manhour/base/result_base.html" %} {% load static %} {% block title
+%}{{ aircraft_model }} 저장 템플릿{% endblock title %} {% block body_class
+%}cb-library-body{% endblock body_class %} {% block css %}{{ block.super }}
+<link
+    rel="stylesheet"
+    href="{% static 'css/bookmarks/cb_header_brand.css' %}?v=9"
+/>
+<link
+    rel="stylesheet"
+    href="{% static 'css/bookmarks/cb_library.css' %}?v=20261015-2"
+/>
+<link
+    rel="stylesheet"
+    href="{% static 'css/bookmarks/cb_template_library.css' %}?v=20261015-5"
+/>
+{% endblock css %} {% block js %}{{ block.super }}
+<script
+    src="{% static 'js/bookmarks/cb_aircraft_home.js' %}?v=20261015-1"
+    defer
+></script>
+{% endblock js %} {% block content %}
 <header class="assignment-topbar">
     <div class="assignment-topbar-inner cb-shared-topbar-inner">
-        {% url 'bookmarks:cb_aircraft_home' aircraft_model as cb_brand_url %}
-        {% include "bookmarks/partials/cb_header_brand.html" with brand_url=cb_brand_url brand_icon="bi-collection" brand_title=aircraft_model|add:" 기종별 템플릿" brand_subtitle="Template Library" only %}
+        {% url 'bookmarks:cb_aircraft_home' aircraft_model as cb_brand_url %} {%
+        include "bookmarks/partials/cb_header_brand.html" with
+        brand_url=cb_brand_url brand_icon="bi-collection"
+        brand_title=aircraft_model|add:" 기종별 템플릿" brand_subtitle="Template
+        Library" only %}
         <div class="assignment-topbar-actions">
-            <a href="{% url 'bookmarks:cb_aircraft_home' aircraft_model %}" class="assignment-topbar-btn">
-                <i class="bi bi-arrow-left"></i><span>기종 메뉴</span>
+            <a
+                href="{% url 'bookmarks:cb_aircraft_home' aircraft_model %}"
+                class="assignment-topbar-btn"
+            >
+                <i class="bi bi-chevron-left"></i><span>기종 메뉴</span>
             </a>
-            <a href="{% url 'bookmarks:cb_template_library' %}" class="assignment-topbar-btn">
+            <a
+                href="{% url 'bookmarks:cb_template_library' %}"
+                class="assignment-topbar-btn"
+            >
                 <i class="bi bi-house"></i><span>홈</span>
             </a>
         </div>
@@ -32,66 +46,126 @@
 <main class="cb-library-page cb-template-list-page">
     <section class="cb-template-list-page-head">
         <div class="cb-template-list-page-heading">
-            <span class="cb-template-list-page-icon"><i class="bi bi-collection"></i></span>
+            <span class="cb-template-list-page-icon"
+                ><i class="bi bi-collection"></i
+            ></span>
             <div>
                 <span class="cb-template-list-eyebrow">TEMPLATE LIBRARY</span>
                 <h1>{{ aircraft_model }} 기종별 템플릿</h1>
-                <p>저장된 템플릿을 불러와 수정하거나 바로 C/B 문서에 적용할 수 있습니다.</p>
+                <p>
+                    저장된 템플릿을 불러와 수정하거나 바로 C/B 문서에 적용할 수
+                    있습니다.
+                </p>
             </div>
         </div>
         <div class="cb-template-list-page-tools cb-saved-page-tools">
-            <span id="cbTemplateResultCount" class="cb-saved-count" aria-live="polite">
+            <span
+                id="cbTemplateResultCount"
+                class="cb-saved-count"
+                aria-live="polite"
+            >
                 <i class="bi bi-files" aria-hidden="true"></i>
                 <span id="cbTemplateResultLabel">템플릿</span>
-                <strong id="cbTemplateResultValue">{{ templates|length }}</strong><span>개</span>
+                <strong id="cbTemplateResultValue"
+                    >{{ templates|length }}</strong
+                ><span>개</span>
             </span>
-            <a href="{% url 'bookmarks:cb_template_manage' %}?aircraft_model={{ aircraft_model|urlencode }}" class="cb-saved-create-button"><i class="bi bi-plus-lg"></i> 새 템플릿</a>
+            <a
+                href="{% url 'bookmarks:cb_template_manage' %}?aircraft_model={{ aircraft_model|urlencode }}"
+                class="cb-saved-create-button"
+                ><i class="bi bi-plus-lg"></i> 새 템플릿</a
+            >
         </div>
     </section>
 
-    <section id="cbAircraftTemplates" class="cb-aircraft-template-panel cb-template-list-surface">
+    <section
+        id="cbAircraftTemplates"
+        class="cb-aircraft-template-panel cb-template-list-surface"
+    >
         {% if templates %}
-            <div class="cb-aircraft-template-toolbar" role="search" aria-label="저장 템플릿 검색 및 정렬">
-                <label class="cb-template-search" for="cbTemplateSearch">
-                    <i class="bi bi-search" aria-hidden="true"></i>
-                    <input id="cbTemplateSearch" type="search" placeholder="템플릿 이름 검색" autocomplete="off" />
-                    <button id="cbTemplateSearchClear" type="button" aria-label="검색어 지우기" hidden><i class="bi bi-x-lg"></i></button>
-                </label>
-                <label class="cb-template-sort" for="cbTemplateSort">
-                    <span>정렬</span>
-                    <select id="cbTemplateSort" class="form-select form-select-sm">
-                        <option value="name-asc">이름순</option>
-                        <option value="updated-desc">최근 수정순</option>
-                        <option value="rows-desc">행 개수순</option>
-                    </select>
-                </label>
-            </div>
+        <div
+            class="cb-aircraft-template-toolbar"
+            role="search"
+            aria-label="저장 템플릿 검색 및 정렬"
+        >
+            <label class="cb-template-search" for="cbTemplateSearch">
+                <i class="bi bi-search" aria-hidden="true"></i>
+                <input
+                    id="cbTemplateSearch"
+                    type="search"
+                    placeholder="템플릿 이름 검색"
+                    autocomplete="off"
+                />
+                <button
+                    id="cbTemplateSearchClear"
+                    type="button"
+                    aria-label="검색어 지우기"
+                    hidden
+                >
+                    <i class="bi bi-x-lg"></i>
+                </button>
+            </label>
+            <label class="cb-template-sort" for="cbTemplateSort">
+                <span>정렬</span>
+                <select id="cbTemplateSort" class="form-select form-select-sm">
+                    <option value="name-asc">이름순</option>
+                    <option value="updated-desc">최근 수정순</option>
+                    <option value="rows-desc">행 개수순</option>
+                </select>
+            </label>
+        </div>
         {% endif %}
         <div class="cb-template-list-content">
             <div id="cbAircraftTemplateList" class="cb-aircraft-template-list">
                 {% for template in templates %}
-                <article class="cb-aircraft-template-row" data-template-name="{{ template.name|escape }}" data-template-rows="{{ template.rows|length }}" data-template-updated="{{ template.updated_at|date:'U' }}">
-                    <div class="cb-template-item-icon"><i class="bi bi-file-earmark-text"></i></div>
+                <article
+                    class="cb-aircraft-template-row"
+                    data-template-name="{{ template.name|escape }}"
+                    data-template-rows="{{ template.rows|length }}"
+                    data-template-updated="{{ template.updated_at|date:'U' }}"
+                >
+                    <div class="cb-template-item-icon">
+                        <i class="bi bi-file-earmark-text"></i>
+                    </div>
                     <div class="cb-template-item-copy">
                         <strong>{{ template.name }}</strong>
-                        <small>{{ template.rows|length }}행 · {{ template.updated_at|date:"Y.m.d H:i" }}</small>
+                        <small
+                            >{{ template.rows|length }}행 · {{
+                            template.updated_at|date:"Y.m.d H:i" }}</small
+                        >
                     </div>
-                    <a href="{% url 'bookmarks:cb_template_manage' %}?aircraft_model={{ aircraft_model|urlencode }}&amp;template_id={{ template.pk }}" class="cb-template-item-edit">불러오기 <i class="bi bi-chevron-right"></i></a>
+                    <a
+                        href="{% url 'bookmarks:cb_template_manage' %}?aircraft_model={{ aircraft_model|urlencode }}&amp;template_id={{ template.pk }}"
+                        class="cb-template-item-edit"
+                        >불러오기 <i class="bi bi-chevron-right"></i
+                    ></a>
                 </article>
                 {% empty %}
-                <div class="cb-template-result-empty cb-aircraft-template-empty">
-                    <span class="cb-template-empty-icon"><i class="bi bi-file-earmark-plus"></i></span>
+                <div
+                    class="cb-template-result-empty cb-aircraft-template-empty"
+                >
+                    <span class="cb-template-empty-icon"
+                        ><i class="bi bi-file-earmark-plus"></i
+                    ></span>
                     <strong>저장된 템플릿이 없습니다.</strong>
-                    <p>새 템플릿을 만들어 자주 사용하는 C/B 데이터를 저장해 보세요.</p>
+                    <p>
+                        새 템플릿을 만들어 자주 사용하는 C/B 데이터를 저장해
+                        보세요.
+                    </p>
                 </div>
                 {% endfor %}
             </div>
-        {% if templates %}
-            <div id="cbTemplateNoResults" class="cb-template-result-empty cb-aircraft-template-empty" hidden>
-                <i class="bi bi-search"></i><strong>검색 결과가 없습니다.</strong>
+            {% if templates %}
+            <div
+                id="cbTemplateNoResults"
+                class="cb-template-result-empty cb-aircraft-template-empty"
+                hidden
+            >
+                <i class="bi bi-search"></i
+                ><strong>검색 결과가 없습니다.</strong>
                 <p>다른 템플릿 이름으로 검색해 보세요.</p>
             </div>
-        {% endif %}
+            {% endif %}
         </div>
     </section>
 </main>
