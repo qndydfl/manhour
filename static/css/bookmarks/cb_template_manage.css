@@ -526,21 +526,6 @@ NOTICE
 STATUS MESSAGE
 ========================================================= */
 
-.cb-aircraft-settings-status {
-    min-height: 22px;
-    margin: 14px 2px 0;
-    color: #475569;
-    font-size: 0.8rem;
-    font-weight: 700;
-}
-
-.cb-aircraft-settings-status.is-error {
-    color: #b42318;
-}
-
-.cb-aircraft-settings-status.is-success {
-    color: #047857;
-}
 
 /* =========================================================
 BUTTONS

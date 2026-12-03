@@ -82,7 +82,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const issueDateInput = document.getElementById("cbOpenIssueDate");
 
-    const companyNameInput = document.getElementById("cbOpenCompanyName");
+    const paperSizeInput = document.getElementById("cbOpenPaperSize");
+    const revisionInput = document.getElementById("cbOpenRevision");
 
     const documentNumberInput = document.getElementById("cbOpenDocumentNumber");
 
@@ -91,7 +92,8 @@ document.addEventListener("DOMContentLoaded", () => {
      */
     const footerIssueDate = document.getElementById("cbOpenFooterIssueDate");
 
-    const footerCompany = document.getElementById("cbOpenFooterCompany");
+    const footerPaperSize = document.getElementById("cbOpenFooterPaperSize");
+    const footerRevision = document.getElementById("cbOpenFooterRevision");
 
     const footerDocumentNumber = document.getElementById(
         "cbOpenFooterDocumentNumber",
@@ -269,11 +271,12 @@ document.addEventListener("DOMContentLoaded", () => {
     /*
      * 기본 Footer 값
      */
-    const DEFAULT_ISSUE_DATE = "2026.01.05";
+    const DEFAULT_ISSUE_DATE = "2007.08.13";
 
-    const DEFAULT_COMPANY_NAME = "ASIANA AIRLINES";
+    const DEFAULT_PAPER_SIZE = "297 X 210 mm";
+    const DEFAULT_REVISION = "R2/2025.07.18";
 
-    const DEFAULT_DOCUMENT_NUMBER = "AAR-MX-817-04";
+    const DEFAULT_DOCUMENT_NUMBER = "KE-MA-1211";
 
     /*
      * 실제 editable field
@@ -479,17 +482,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function applyColumnWidthRatios() {
         const keys = Object.keys(DEFAULT_COLUMN_WIDTHS);
-        const totalWidth = keys.reduce(
-            (sum, key) => sum + getColumnWidth(key),
-            0,
-        );
+        const hideFin = table.classList.contains("cb-open-hide-fin");
+        const totalWidth = keys.reduce((sum, key) => sum + getColumnWidth(key), 0);
+        const extraWarningWidth = hideFin ? getColumnWidth("fin") : 0;
 
         if (!totalWidth) return;
 
         keys.forEach((key) => {
             const col = getColumnElement(key);
             if (!col) return;
-            col.style.width = `${(getColumnWidth(key) / totalWidth) * 100}%`;
+            let width = getColumnWidth(key);
+            if (hideFin && key === "fin") width = 0;
+            if (key === "warning") width += extraWarningWidth;
+            col.style.width = `${(width / totalWidth) * 100}%`;
         });
     }
 
@@ -603,6 +608,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function updateHeader() {
         const aircraft = cleanText(aircraftModelSelect?.value);
+        const hideFin = aircraft.toUpperCase().startsWith("B");
+        if (table.classList.contains("cb-open-hide-fin") !== hideFin) {
+            table.classList.toggle("cb-open-hide-fin", hideFin);
+            applyColumnWidthRatios();
+        }
+        const finWidthSetting = document.querySelector('[data-col-width-input="fin"]')?.closest("label");
+        if (finWidthSetting) finWidthSetting.hidden = hideFin;
 
         if (aircraftBackLink) {
             const libraryUrl = aircraftBackLink.dataset.libraryUrl || "/";
@@ -656,45 +668,21 @@ document.addEventListener("DOMContentLoaded", () => {
     DOCUMENT FOOTER
     ===================================================== */
 
+    function readFooter() {
+        return {
+            issueDate: cleanText(issueDateInput?.value) || DEFAULT_ISSUE_DATE,
+            paperSize: cleanText(paperSizeInput?.value) || DEFAULT_PAPER_SIZE,
+            revision: cleanText(revisionInput?.value) || DEFAULT_REVISION,
+            documentNumber: cleanText(documentNumberInput?.value) || DEFAULT_DOCUMENT_NUMBER,
+        };
+    }
+
     function updateFooter() {
-        const issueDate =
-            cleanText(issueDateInput?.value) || DEFAULT_ISSUE_DATE;
-
-        const companyName =
-            cleanText(companyNameInput?.value) || DEFAULT_COMPANY_NAME;
-
-        const documentNumber =
-            cleanText(documentNumberInput?.value) || DEFAULT_DOCUMENT_NUMBER;
-
-        /*
-         * 설정 input 값 정리
-         */
-        if (issueDateInput) {
-            issueDateInput.value = issueDate;
-        }
-
-        if (companyNameInput) {
-            companyNameInput.value = companyName;
-        }
-
-        if (documentNumberInput) {
-            documentNumberInput.value = documentNumber;
-        }
-
-        /*
-         * 실제 Footer 출력
-         */
-        if (footerIssueDate) {
-            footerIssueDate.textContent = `제정 : ${issueDate}`;
-        }
-
-        if (footerCompany) {
-            footerCompany.textContent = companyName;
-        }
-
-        if (footerDocumentNumber) {
-            footerDocumentNumber.textContent = documentNumber;
-        }
+        const { issueDate, paperSize, revision, documentNumber } = readFooter();
+        if (footerIssueDate) footerIssueDate.textContent = `등록일자 : ${issueDate}`;
+        if (footerPaperSize) footerPaperSize.textContent = paperSize;
+        if (footerRevision) footerRevision.textContent = `개정일자:${revision}`;
+        if (footerDocumentNumber) footerDocumentNumber.textContent = documentNumber;
     }
 
     /* =====================================================
@@ -2428,14 +2416,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 title: headerTitleInput?.value || "",
             },
 
-            footer: {
-                issueDate: issueDateInput?.value || DEFAULT_ISSUE_DATE,
-
-                company: companyNameInput?.value || DEFAULT_COMPANY_NAME,
-
-                documentNumber:
-                    documentNumberInput?.value || DEFAULT_DOCUMENT_NUMBER,
-            },
+            footer: readFooter(),
 
             tableSettings: {
                 dateFormat: dateFormatSelect?.value || "ddMMMyy",
@@ -2511,14 +2492,7 @@ document.addEventListener("DOMContentLoaded", () => {
              * =========================================
              */
 
-            currentData.footer = {
-                issueDate: issueDateInput?.value || DEFAULT_ISSUE_DATE,
-
-                company: companyNameInput?.value || DEFAULT_COMPANY_NAME,
-
-                documentNumber:
-                    documentNumberInput?.value || DEFAULT_DOCUMENT_NUMBER,
-            };
+            currentData.footer = readFooter();
 
             /*
              * =========================================
@@ -2960,10 +2934,8 @@ document.addEventListener("DOMContentLoaded", () => {
             issueDateInput.value = data.footer?.issueDate || DEFAULT_ISSUE_DATE;
         }
 
-        if (companyNameInput) {
-            companyNameInput.value =
-                data.footer?.company || DEFAULT_COMPANY_NAME;
-        }
+        if (paperSizeInput) paperSizeInput.value = data.footer?.paperSize || DEFAULT_PAPER_SIZE;
+        if (revisionInput) revisionInput.value = data.footer?.revision || DEFAULT_REVISION;
 
         if (documentNumberInput) {
             documentNumberInput.value =
@@ -3227,9 +3199,8 @@ document.addEventListener("DOMContentLoaded", () => {
             issueDateInput.value = DEFAULT_ISSUE_DATE;
         }
 
-        if (companyNameInput) {
-            companyNameInput.value = DEFAULT_COMPANY_NAME;
-        }
+        if (paperSizeInput) paperSizeInput.value = DEFAULT_PAPER_SIZE;
+        if (revisionInput) revisionInput.value = DEFAULT_REVISION;
 
         if (documentNumberInput) {
             documentNumberInput.value = DEFAULT_DOCUMENT_NUMBER;
@@ -3363,9 +3334,8 @@ document.addEventListener("DOMContentLoaded", () => {
         issueDateInput.addEventListener("input", updateFooter);
     }
 
-    if (companyNameInput) {
-        companyNameInput.addEventListener("input", updateFooter);
-    }
+    paperSizeInput?.addEventListener("input", updateFooter);
+    revisionInput?.addEventListener("input", updateFooter);
 
     if (documentNumberInput) {
         documentNumberInput.addEventListener("input", updateFooter);
