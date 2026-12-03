@@ -9,6 +9,6 @@ def active_session_status(request):
     return {
         "active_count": active_count,
         "navbar_workplace_options": get_workplace_choices(),
-        "site_created": settings.SITE_CREATED,
+        "site_revision": settings.SITE_REVISION,
         "site_last_updated": settings.SITE_LAST_UPDATED,
     }
