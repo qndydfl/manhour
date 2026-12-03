@@ -33,7 +33,7 @@ ALLOWED_HOSTS = [h.strip() for h in allowed_hosts.split(",") if h.strip()]
 DEBUG = os.getenv("DJANGO_DEBUG", "False").lower() in ("1", "true", "yes")
 
 # 홈페이지 navbar에 표시되는 배포 정보
-SITE_REVISION = "2025_05_08"
+SITE_CREATED = "2025_05_08"
 SITE_LAST_UPDATED = "03-DEC-2026"
 
 
