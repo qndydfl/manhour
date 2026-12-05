@@ -177,18 +177,3 @@
     color: #1d4ed8;
     font-size: var(--font-size-sm);
 }
-
-.settings-rotation-warning {
-    margin-bottom: 14px;
-    padding: 11px 13px;
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    border: 1px solid #fca5a5;
-    border-radius: 10px;
-    background: #fef2f2;
-    color: #991b1b;
-    font-size: var(--font-size-xs);
-    font-weight: 700;
-    line-height: 1.5;
-}

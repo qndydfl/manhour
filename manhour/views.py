@@ -3,6 +3,7 @@ import logging
 import math
 import re
 from datetime import date, timedelta
+from uuid import uuid4
 import requests
 
 logger = logging.getLogger(__name__)
@@ -12,7 +13,7 @@ from django.contrib import messages
 from django.contrib.auth import get_user_model, login as auth_login
 from django.core.cache import cache
 from django.db import transaction
-from django.db.models import Q, Count, Max, Case, When, Sum, FloatField
+from django.db.models import Q, Count, Max, Case, When, Sum, FloatField, F
 from django.db.models.functions import Coalesce
 from django.forms import modelformset_factory
 from django.http import JsonResponse
@@ -430,7 +431,11 @@ class SettingsView(SimpleLoginRequiredMixin, View):
         )
         default_worker_count = len(default_worker_names)
         ensure_default_workplaces()
-        workplaces = list(Workplace.objects.all().order_by("sort_order", "id"))
+        workplaces = list(
+            Workplace.objects.select_related("team").order_by(
+                F("team__name").asc(nulls_last=True), "sort_order", "id"
+            )
+        )
         today = timezone.localdate()
         for workplace_item in workplaces:
             status = get_rotation_status(workplace_item, today)
@@ -442,12 +447,24 @@ class SettingsView(SimpleLoginRequiredMixin, View):
         for item in workplaces:
             if not item.is_active or not item.today_rotation_status:
                 continue
-            group_key = item.code.rsplit("-", 1)[0]
+            # Retain code-based grouping only for workplaces without a team.
+            group_key = (
+                ("team", item.team_id)
+                if item.team_id is not None
+                else ("legacy", item.display_code.rsplit("-", 1)[0])
+            )
             rotation_groups.setdefault(group_key, []).append(item.today_rotation_status)
         rotation_status_conflict = any(
             len(statuses) >= 3 and len(statuses) != len(set(statuses))
             for statuses in rotation_groups.values()
         )
+        if rotation_status_conflict:
+            messages.warning(
+                request,
+                "같은 팀 또는 팀 미지정 근무지 그룹에서 오늘의 교대 상태가 중복됩니다. "
+                "해당 그룹의 3개 근무지에 같은 기준일을 사용하고 "
+                "주간 시작·야간 시작·야퇴 시작을 각각 한 번씩 지정해 주세요.",
+            )
         return render(
             request,
             "manhour/settings.html",
@@ -498,6 +515,15 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                     return redirect("manhour:settings")
             code = (request.POST.get("code") or "").strip()
             label = (request.POST.get("label") or "").strip()
+            if action in {"workplace_add", "workplace_update"} and len(code) > 50:
+                messages.error(request, "근무지 코드는 50자 이하로 입력해주세요.")
+                return redirect("manhour:settings")
+
+            def duplicate_code(team, exclude_id=None):
+                return Workplace.objects.filter(team=team).exclude(pk=exclude_id).filter(
+                    Q(group_code=code) | Q(group_code="", code=code)
+                ).exists()
+
             raw_sort_order = (request.POST.get("sort_order") or "").strip()
             is_active = request.POST.get("is_active") == "1"
             rotation_pattern = (request.POST.get("rotation_pattern") or "").strip()
@@ -537,11 +563,14 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                 if not code or not label:
                     messages.error(request, "근무지 코드와 표시 이름을 입력해주세요.")
                     return redirect("manhour:settings")
-                if Workplace.objects.filter(code=code).exists():
-                    messages.error(request, "이미 존재하는 근무지 코드입니다.")
+                if duplicate_code(selected_team):
+                    messages.error(request, "같은 소속팀에 이미 등록된 근무지 코드입니다.")
                     return redirect("manhour:settings")
+                # Keep the site key globally unique: sessions and master data use it.
+                scoped_code = selected_team is not None or Workplace.objects.filter(code=code).exists()
                 Workplace.objects.create(
-                    code=code,
+                    code=f"site-{uuid4().hex}" if scoped_code else code,
+                    group_code=code if scoped_code else "",
                     label=label,
                     team=selected_team,
                     sort_order=sort_order,
@@ -573,14 +602,21 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                 if not code or not label:
                     messages.error(request, "근무지 코드와 표시 이름을 입력해주세요.")
                     return redirect("manhour:settings")
-                duplicate = Workplace.objects.exclude(id=workplace.id).filter(code=code)
-                if duplicate.exists():
-                    messages.error(request, "이미 존재하는 근무지 코드입니다.")
+                target_team = selected_team if team_id is not None else workplace.team
+                if duplicate_code(target_team, workplace.pk):
+                    messages.error(request, "같은 소속팀에 이미 등록된 근무지 코드입니다.")
                     return redirect("manhour:settings")
                 old_code = workplace.code
                 current_workplace = request.session.get(WORKPLACE_SESSION_KEY)
                 workplace.label = label
-                workplace.code = code
+                if (
+                    workplace.group_code
+                    or target_team is not None
+                    or Workplace.objects.exclude(pk=workplace.pk).filter(code=code).exists()
+                ):
+                    workplace.group_code = code if code != old_code else ""
+                else:
+                    workplace.code = code
                 workplace.sort_order = sort_order
                 workplace.is_active = is_active
                 workplace.rotation_anchor_date = rotation_anchor_date
@@ -590,6 +626,7 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                 workplace.save(
                     update_fields=[
                         "code",
+                        "group_code",
                         "label",
                         "sort_order",
                         "is_active",
@@ -598,14 +635,14 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                         "team",
                     ]
                 )
-                if old_code != code:
-                    rename_workplace_code(old_code, code)
+                if old_code != workplace.code:
+                    rename_workplace_code(old_code, workplace.code)
                 if current_workplace:
                     current_key = current_workplace.casefold()
                     old_key = old_code.casefold()
-                    new_key = code.casefold()
+                    new_key = workplace.code.casefold()
                     if current_key in {old_key, new_key}:
-                        set_workplace_in_session(request, code)
+                        set_workplace_in_session(request, workplace.code)
                 return redirect("manhour:settings")
 
         raw_hours = request.POST.get("auto_archive_hours", "").strip()

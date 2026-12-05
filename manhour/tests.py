@@ -10,6 +10,7 @@ from manning.models import WorkSession as ManningWorkSession
 
 from .models import (
     DefaultWorkerDirectory,
+    MaintenanceTeam,
     TaskMaster,
     WorkItem,
     WorkSession,
@@ -389,6 +390,55 @@ class AuthorizationAndScopeTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, ">박정비</textarea>")
+
+    def test_settings_rotation_conflicts_are_checked_within_each_team(self):
+        browser_session = self.client.session
+        browser_session["user_role"] = "admin"
+        browser_session.save()
+        teams = [MaintenanceTeam.objects.create(name=f"Team {i}") for i in range(3)]
+        workplaces = [
+            Workplace.objects.create(
+                code=f"ROT-{i}",
+                label=f"Rotation {i}",
+                team=team,
+                sort_order=3 - i,
+                rotation_anchor_date=timezone.localdate(),
+                rotation_pattern=Workplace.ROTATION_DAY_FIRST,
+            )
+            for i, team in enumerate(teams)
+        ]
+        url = reverse("manhour:settings")
+        response = self.client.get(url)
+        self.assertFalse(response.context["rotation_status_conflict"])
+        self.assertEqual(
+            [item.pk for item in response.context["workplaces"] if item.team_id],
+            [item.pk for item in workplaces],
+        )
+
+        Workplace.objects.filter(pk__in=[item.pk for item in workplaces]).update(
+            team=teams[0]
+        )
+        response = self.client.get(url)
+        self.assertTrue(response.context["rotation_status_conflict"])
+        self.assertEqual(
+            [item.pk for item in response.context["workplaces"] if item.team_id],
+            [item.pk for item in reversed(workplaces)],
+        )
+
+    def test_settings_allow_same_group_code_in_different_teams(self):
+        browser_session = self.client.session
+        browser_session["user_role"] = "admin"
+        browser_session.save()
+        first = MaintenanceTeam.objects.create(name="First team")
+        second = MaintenanceTeam.objects.create(name="Second team")
+        url = reverse("manhour:settings")
+        data = {"action": "workplace_add", "code": "MB-5", "label": "Group Five", "is_active": "1"}
+        for team in (first, second, first):
+            self.assertEqual(self.client.post(url, {**data, "team_id": team.pk}).status_code, 302)
+        groups = list(Workplace.objects.filter(group_code="MB-5"))
+        self.assertEqual(len(groups), 2)
+        self.assertEqual({group.team_id for group in groups}, {first.pk, second.pk})
+        self.assertEqual(len({group.code for group in groups}), 2)
 
     def test_settings_can_apply_selected_rotation_from_today(self):
         browser_session = self.client.session

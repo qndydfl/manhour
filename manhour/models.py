@@ -29,6 +29,7 @@ class Workplace(models.Model):
 
     config_key = models.CharField(max_length=50, unique=True, null=True, blank=True)
     code = models.CharField(max_length=50, unique=True)
+    group_code = models.CharField(max_length=50, blank=True, default="")
     label = models.CharField(max_length=100)
     team = models.ForeignKey(
         MaintenanceTeam, on_delete=models.SET_NULL, null=True, blank=True,
@@ -47,6 +48,10 @@ class Workplace(models.Model):
 
     class Meta:
         ordering = ["sort_order", "id"]
+
+    @property
+    def display_code(self):
+        return self.group_code or self.code
 
     def __str__(self):
         return f"{self.label}"

@@ -118,22 +118,12 @@
                         <div class="settings-rotation-guide">
                             <strong>3조 2교대 자동 계산</strong>
                             <span>
-                                세 근무지에 같은 기준일을 입력하고 각각 주간 시작,
+                                3개의 근무지에 같은 기준일을 입력하고 각각 주간 시작,
                                 야간 시작, 야퇴 시작을 지정하세요. 각 패턴은 15일
                                 동안 주간 5회·야간 5회·야퇴 5회로 반복됩니다.
                             </span>
                         </div>
 
-                        {% if rotation_status_conflict %}
-                        <div class="settings-rotation-warning" role="alert">
-                            <i class="bi bi-exclamation-triangle-fill"></i>
-                            <span>
-                                오늘의 교대 상태가 중복됩니다. 세 조에 같은 기준일을
-                                사용하고 주간 시작·야간 시작·야퇴 시작을 각각 한
-                                번씩 지정해 주세요.
-                            </span>
-                        </div>
-                        {% endif %}
 
                         <form
                             method="POST"
@@ -308,7 +298,7 @@
                                         <input
                                             name="code"
                                             class="form-control form-control-sm"
-                                            value="{{ workplace.code }}"
+                                            value="{{ workplace.display_code }}"
                                             required
                                         />
                                     </div>
