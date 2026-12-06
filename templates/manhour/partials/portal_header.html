@@ -49,30 +49,7 @@
                 </button>
 
                 <div class="dropdown-menu dropdown-menu-end portal-quick-menu">
-                    <div class="portal-quick-menu__heading">
-                        <span>즐겨 찾기</span>
-                        <small>자주 사용하는 운영 시스템</small>
-                    </div>
-                    <a class="dropdown-item portal-quick-menu__primary" href="{% url 'bookmarks:cb_template_library' %}" target="_blank">
-                        <span class="portal-quick-menu__icon"><i class="bi bi-clipboard2-pulse"></i></span>
-                        <span><strong>C/B Open List</strong><small>Clipboard worksheet</small></span>
-                    </a>
-                    <a class="dropdown-item" href="https://login.koreanair.com/" target="_blank" rel="noopener noreferrer">
-                        <span class="portal-quick-menu__icon"><i class="bi bi-box-arrow-up-right"></i></span>
-                        <span><strong>Korean Air</strong><small>External system</small></span>
-                    </a>
-                    <a class="dropdown-item" href="https://www.flightradar24.com/" target="_blank" rel="noopener noreferrer">
-                        <span class="portal-quick-menu__icon"><i class="bi bi-radar"></i></span>
-                        <span><strong>Flight Radar</strong><small>Flight tracking</small></span>
-                    </a>
-                    <a class="dropdown-item" href="https://ammis.flyasiana.com/kor" target="_blank" rel="noopener noreferrer">
-                        <span class="portal-quick-menu__icon"><i class="bi bi-journal-text"></i></span>
-                        <span><strong>AMMIS</strong><small>Maintenance system</small></span>
-                    </a>
-                    <a class="dropdown-item" href="https://mae.flyasiana.com/nexa/" target="_blank" rel="noopener noreferrer">
-                        <span class="portal-quick-menu__icon"><i class="bi bi-tools"></i></span>
-                        <span><strong>정비 홈페이지</strong><small>Maintenance portal</small></span>
-                    </a>
+                    {% include "manhour/partials/portal_quick_links.html" %}
                 </div>
             </div>
 
@@ -99,57 +76,7 @@
                 </button>
 
                 <div class="dropdown-menu dropdown-menu-end portal-account-menu">
-                    <div class="portal-account-menu__heading">
-                        <span>현재 팀 · {{ current_team_name|default:"팀 미지정" }}</span>
-                        <strong>
-                            {{ request.session.workplace_label|default:request.session.workplace }}
-                        </strong>
-                    </div>
-
-                    {% if request.session.user_role == "admin" %}
-                    <div class="portal-account-menu__section">
-                        <label for="portalWorkplaceSelect">다른 그룹으로 이동</label>
-                        <form method="post" action="{% url 'manhour:change_workplace' %}">
-                            {% csrf_token %}
-                            <input type="hidden" name="next" value="{{ request.path }}" />
-                            <select
-                                id="portalWorkplaceSelect"
-                                name="workplace"
-                                class="form-select form-select-sm"
-                                onchange="this.form.submit()"
-                            >
-                                {% for team_name, groups in portal_workplace_groups %}
-                                <optgroup label="{{ team_name }}">
-                                {% for group in groups %}
-                                <option
-                                    value="{{ group.code }}"
-                                    {% if request.session.workplace == group.code %}selected{% endif %}
-                                >
-                                    {{ group.label }}
-                                </option>
-                                {% endfor %}
-                                </optgroup>
-                                {% endfor %}
-                            </select>
-                        </form>
-                    </div>
-
-                    <div class="dropdown-divider"></div>
-                    <a class="dropdown-item" href="{% url 'manhour:settings' %}">
-                        <i class="bi bi-sliders me-2"></i>Settings
-                    </a>
-                    <a class="dropdown-item" href="{% url 'manhour:admin_entry' %}">
-                        <i class="bi bi-shield-lock me-2"></i>Admin
-                    </a>
-                    {% endif %}
-
-                    <div class="dropdown-divider"></div>
-                    <a
-                        class="dropdown-item portal-account-menu__logout"
-                        href="{% url 'manhour:logout' %}"
-                    >
-                        <i class="bi bi-box-arrow-right me-2"></i>로그아웃
-                    </a>
+                    {% include "manhour/partials/portal_account_links.html" with workplace_select_id="portalWorkplaceSelect" %}
                 </div>
             </div>
             {% else %}
@@ -158,6 +85,29 @@
                 로그인
             </a>
             {% endif %}
+            <div class="dropdown portal-mobile-nav">
+                <button type="button" class="portal-mobile-nav-toggle" data-bs-toggle="dropdown" data-bs-display="static"
+                    aria-expanded="false" aria-controls="portalMobileMenu" aria-label="메뉴 열기">
+                    <i class="bi bi-list" aria-hidden="true"></i>
+                </button>
+                <div id="portalMobileMenu" class="dropdown-menu dropdown-menu-end portal-mobile-menu">
+                    <div class="portal-quick-menu portal-mobile-menu-section">
+                        {% include "manhour/partials/portal_quick_links.html" %}
+                    </div>
+                    <div class="portal-account-menu portal-mobile-menu-section">
+                        {% if request.session.is_authenticated %}
+                        {% include "manhour/partials/portal_account_links.html" with workplace_select_id="portalMobileWorkplaceSelect" %}
+                        {% if request.session.user_role == "admin" %}
+                        <small class="portal-mobile-release">Rev {{ site_revision }} · Updated {{ site_last_updated }}</small>
+                        {% endif %}
+                        {% else %}
+                        <a href="{% url 'manhour:login' %}" class="dropdown-item">
+                            <i class="bi bi-box-arrow-in-right me-2" aria-hidden="true"></i>로그인
+                        </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
         </div>
     </div>
 </header>

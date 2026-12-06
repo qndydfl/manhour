@@ -1,0 +1,135 @@
+.mobile-topbar-controls,
+.mobile-topbar-sidebar {
+    display: none;
+}
+
+@media screen and (max-width: 700px) {
+    body .has-mobile-topbar {
+        position: relative;
+    }
+
+    .has-mobile-topbar > :is(.assignment-brand, .cb-open-brand, .manning-topbar-left) {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin-inline-end: 6px;
+    }
+
+    .has-mobile-topbar :is(.assignment-brand > div:last-child, .cb-open-brand-text, .manning-topbar-left > div) {
+        min-width: 0;
+    }
+
+    .has-mobile-topbar :is(.assignment-brand strong, .cb-open-brand-text strong, .manning-topbar-title) {
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+
+    .has-mobile-topbar .manning-sidebar-toggle {
+        display: none;
+    }
+
+    .mobile-topbar-controls {
+        display: flex;
+        align-items: center;
+        flex: 0 0 auto;
+        gap: 4px;
+        margin-inline-start: auto;
+        color: #fff;
+    }
+
+    .mobile-topbar-controls > :is(a, button) {
+        display: grid;
+        place-items: center;
+        min-height: 34px;
+        border: 1px solid #40546b;
+        border-radius: 8px;
+        background: #17273a;
+        color: #fff;
+    }
+
+    .mobile-topbar-controls > :is(a, button) {
+        width: 34px;
+        padding: 0;
+        font-size: 18px;
+        text-decoration: none;
+    }
+
+    .mobile-topbar-controls > button {
+        font-size: 22px;
+    }
+
+    body :is(.has-mobile-topbar > .mobile-topbar-actions, .portal-header .portal-mobile-menu) {
+        box-sizing: border-box;
+        inset: calc(100% + 5px) max(var(--shared-topbar-edge-gap, 8px), env(safe-area-inset-right, 0px)) auto auto;
+        width: min(230px, calc(100vw - 24px));
+        min-width: 0;
+        max-height: min(360px, calc(100dvh - 64px));
+        overflow: auto;
+        overscroll-behavior: contain;
+        padding: 8px;
+        margin: 0;
+        border: 1px solid #40546b;
+        border-radius: 12px;
+        background: #101c2c;
+        box-shadow: 0 12px 30px #0006;
+        color: #fff;
+    }
+
+    body .has-mobile-topbar > .mobile-topbar-actions {
+        display: none !important;
+        position: absolute;
+        z-index: 1060;
+    }
+
+    body .has-mobile-topbar.is-mobile-menu-open > .mobile-topbar-actions {
+        display: flex !important;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: 6px;
+    }
+
+    .mobile-topbar-actions :is(.edit-topbar-cluster, .manning-dashboard-topbar-actions, .template-editor-header-actions) {
+        display: contents;
+    }
+
+    .mobile-topbar-actions > .cb-open-tools-menu:not([hidden], .d-none) {
+        display: block !important;
+    }
+
+    .mobile-topbar-actions > #cbOpenListPrint:not([hidden], .d-none) {
+        display: flex !important;
+    }
+
+    .mobile-topbar-actions :is(.dropdown-menu.show) {
+        position: static !important;
+        inset: auto !important;
+        transform: none !important;
+        width: 100%;
+        min-width: 0;
+    }
+
+    body .mobile-topbar-actions :is(a, button):not([hidden], .d-none, .btn-close),
+    body .portal-header .portal-mobile-menu .dropdown-item {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        flex: 0 0 auto;
+        gap: 7px;
+        width: 100%;
+        height: auto;
+        min-height: 34px;
+        padding: 5px 8px;
+        white-space: normal;
+    }
+
+    body .mobile-topbar-actions :is(a, button) > :is(span, .edit-toolbar-label):not([hidden], .d-none) {
+        display: inline;
+    }
+
+    .mobile-topbar-actions .mobile-topbar-sidebar {
+        border: 1px solid #40546b;
+        border-radius: 8px;
+        background: #17273a;
+        color: #fff;
+    }
+}

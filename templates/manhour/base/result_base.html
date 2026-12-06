@@ -68,6 +68,8 @@
         />
         <link rel="stylesheet" href="{% static 'css/shared_topbar_width.css' %}?v=7" />
         <link rel="stylesheet" href="{% static 'css/shared_body_width.css' %}?v=6" />
+        <link rel="stylesheet" href="{% static 'css/mobile_topbar.css' %}?v=5" />
+        <script defer src="{% static 'js/mobile_topbar.js' %}?v=1"></script>
     </head>
 
     <body
@@ -94,5 +96,10 @@
         {% endif %} {% block content %} {% endblock content %}
         <!-- prettier-ignore -->
         {% include "manhour/partials/app_dialog.html" %}
+        {% if request.resolver_match.namespace == "bookmarks" %}
+            {% include "manhour/partials/mobile_topbar.html" with hide_mobile_home=True %}
+        {% else %}
+            {% include "manhour/partials/mobile_topbar.html" %}
+        {% endif %}
     </body>
 </html>

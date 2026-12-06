@@ -64,6 +64,10 @@ class WorkplaceIsolationTests(TestCase):
             reverse("manning:manning_dashboard_edit", args=[self.site_b_session.id]),
         )
         self.assertContains(response, "manning-dashboard-memo-section")
+        self.assertContains(response, 'id="mobileTopbarControls"')
+        self.assertNotContains(response, "bi-house-door")
+        self.assertContains(response, 'class="manning-topbar-right"')
+        self.assertContains(response, "js/mobile_topbar.js")
         self.assertNotContains(response, 'data-mobile-fold-title="세션 메모"')
 
     def test_other_workplace_session_hides_edit_and_delete_controls(self):

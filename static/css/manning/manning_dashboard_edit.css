@@ -1076,6 +1076,35 @@ body.worker-panel-open .manning-main {
 
 /* Keep this page's toolbar and content offset in sync on phones. */
 @media (max-width: 700px) {
+    .manning-dashboard-edit-body .mobile-topbar-actions .edit-header-actions {
+        display: contents;
+    }
+
+    .manning-dashboard-edit-body .mobile-topbar-actions .edit-toolbar-divider {
+        display: none;
+    }
+
+    .manning-dashboard-edit-body .mobile-topbar-actions .edit-header-actions > .edit-toolbar-btn:not([hidden], .d-none) {
+        width: 100%;
+        min-width: 0;
+        height: auto;
+        min-height: 34px;
+        flex: 0 0 auto;
+        justify-content: flex-start;
+        gap: 7px;
+        padding: 5px 8px;
+        white-space: normal;
+    }
+
+    /* These actions were hidden when the mobile top bar was icon-only. */
+    .manning-dashboard-edit-body .mobile-topbar-actions :is(#loadWorkersBtn, #addAreaRowBtn, #btn-clear-assigned):not([hidden], .d-none) {
+        display: flex !important;
+    }
+
+    .manning-dashboard-edit-body .mobile-topbar-actions .edit-toolbar-btn > .edit-toolbar-label {
+        display: inline;
+    }
+
     .manning-dashboard-edit-body .manning-topbar {
         padding: 0;
     }

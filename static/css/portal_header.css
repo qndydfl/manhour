@@ -225,7 +225,8 @@
 .portal-account-menu__section .form-select {
     border-color: #3b526c;
     background-color: #0b1726;
-    color: #f8fafc;
+    color: var(--ios-blue) !important;
+    font-weight: 700;
 }
 
 .portal-account-menu .dropdown-divider {
@@ -384,6 +385,10 @@
 }
 
 /* Responsive header */
+.portal-mobile-nav {
+    display: none;
+}
+
 @media (max-width: 900px) {
     .portal-quick-button {
         width: 34px;
@@ -399,6 +404,53 @@
 }
 
 @media (max-width: 700px) {
+    .portal-header-right > :is(.portal-release-meta, .portal-quick-dropdown, .portal-account-dropdown, .portal-login-button) {
+        display: none;
+    }
+
+    .portal-mobile-nav {
+        display: block;
+        position: static;
+    }
+
+    .portal-mobile-nav-toggle {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        padding: 0;
+        border: 1px solid #40546b;
+        border-radius: 8px;
+        background: #17273a;
+        color: #fff;
+        font-size: 22px;
+        line-height: 1;
+    }
+
+    .portal-header .portal-mobile-menu {
+        --bs-dropdown-link-active-bg: #263a52;
+    }
+
+    .portal-mobile-menu .portal-mobile-menu-section {
+        width: 100%;
+        margin: 0 !important;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+    }
+
+    .portal-mobile-menu-section + .portal-mobile-menu-section {
+        border-top: 1px solid #263a52;
+        border-radius: 0;
+    }
+
+    .portal-mobile-release {
+        display: block;
+        padding: 8px;
+        color: #a5b8cf;
+    }
+
     .portal-header-inner {
         min-height: 48px;
     }

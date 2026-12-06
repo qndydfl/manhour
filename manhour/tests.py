@@ -281,7 +281,11 @@ class AuthorizationAndScopeTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "portal-shift-badge--night")
         self.assertContains(response, "오늘 근무")
-        self.assertContains(response, ">야간</strong>")
+        self.assertContains(response, ">Shift - 야간</strong>")
+
+        session_list = self.client.get(reverse("manhour:session_list"))
+        self.assertContains(session_list, 'id="mobileTopbarControls"')
+        self.assertNotContains(session_list, "Shift - 야간")
 
     def test_history_displays_saved_schedule_status_badge(self):
         session = WorkSession.objects.create(
