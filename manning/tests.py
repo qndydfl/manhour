@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from manhour.models import WorkSession as ManhourWorkSession
-from manhour.models import Workplace
+from manhour.models import MaintenanceTeam, Workplace
 
 from .models import (
     AreaTemplate,
@@ -32,6 +32,15 @@ class WorkplaceIsolationTests(TestCase):
         browser_session["user_role"] = "admin"
         browser_session["workplace"] = "SITE-A"
         browser_session.save()
+
+    def test_account_menu_uses_shared_links_with_team_groups(self):
+        team = MaintenanceTeam.objects.create(name="Maintenance Team A")
+        Workplace.objects.filter(code="SITE-A").update(team=team)
+        response = self.client.get(reverse("manning:manning_list"))
+        self.assertTemplateUsed(response, "manhour/partials/portal_account_links.html")
+        self.assertContains(response, 'id="manningWorkplaceSelect"')
+        self.assertContains(response, '<optgroup label="Maintenance Team A">')
+        self.assertContains(response, reverse("manhour:admin_entry"))
 
     def test_list_contains_active_sessions_from_all_workplaces(self):
         response = self.client.get(reverse("manning:manning_list"))

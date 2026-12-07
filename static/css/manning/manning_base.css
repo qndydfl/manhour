@@ -88,33 +88,33 @@ body.manning-v2-body {
     box-shadow: 0 20px 50px rgba(2, 8, 18, 0.52);
 }
 
-.manning-account-current {
+.manning-account-menu .portal-account-menu__heading {
     padding: 8px 8px 12px;
     display: flex;
     flex-direction: column;
 }
 
-.manning-account-current small,
-.manning-account-switcher label {
+.manning-account-menu .portal-account-menu__heading span,
+.manning-account-menu .portal-account-menu__section label {
     margin-bottom: 4px;
     color: #94a3b8;
     font-size: var(--font-size-xs);
     font-weight: 700;
 }
 
-.manning-account-current strong {
+.manning-account-menu .portal-account-menu__heading strong {
     color: #f8fafc;
     font-size: 15px;
 }
 
-.manning-account-switcher {
+.manning-account-menu .portal-account-menu__section {
     padding: 8px;
     border-radius: 10px;
     border: 1px solid #2b4059;
     background: #17283c;
 }
 
-.manning-account-switcher .form-select {
+.manning-account-menu .portal-account-menu__section .form-select {
     border-color: #3b526c;
     background-color: #0b1726;
     color: #f8fafc;
@@ -137,7 +137,7 @@ body.manning-v2-body {
     color: #ffffff;
 }
 
-.manning-account-menu .manning-account-logout {
+.manning-account-menu .portal-account-menu__logout {
     color: #fca5a5;
 }
 

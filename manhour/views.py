@@ -367,14 +367,6 @@ class IndexView(SimpleLoginRequiredMixin, MasterDataBaseMixin, TemplateView):
         context["current_team_name"] = (
             workplace_record.team.name if workplace_record and workplace_record.team_id else ""
         )
-        if self.request.session.get("user_role") == "admin":
-            groups_by_team = {}
-            for group in Workplace.objects.filter(is_active=True).select_related("team"):
-                team_name = group.team.name if group.team_id else "팀 미지정"
-                groups_by_team.setdefault(team_name, []).append(group)
-            context["portal_workplace_groups"] = sorted(
-                groups_by_team.items(), key=lambda item: (item[0] == "팀 미지정", item[0])
-            )
         today_schedule_status = get_rotation_status(workplace_record, today)
 
         # 활성 세션 통계

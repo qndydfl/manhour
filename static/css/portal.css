@@ -1062,6 +1062,7 @@ TOAST
     letter-spacing: 0.2rem;
     font-weight: 800;
     color: #fff;
+    font-size: var(--font-size-xl);
 }
 
 .portal-clock-strip [data-index-clock="local-zone"] {
