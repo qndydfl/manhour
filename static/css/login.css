@@ -254,7 +254,7 @@ body {
         text-align: center;
     }
 
-    .login-v2-control > :is(#login-team, #login-workplace, #login-password, .login-v2-fixed-team) {
+    .login-v2-control > :is(#login-team, #login-workplace, #login-password) {
         -webkit-appearance: none;
         appearance: none;
         min-width: 0;
@@ -271,6 +271,7 @@ body {
 
     .login-v2-control > .login-v2-fixed-team {
         display: flex;
+        align-items: center;
     }
 
     .login-v2-control select:is(:hover, :focus),
