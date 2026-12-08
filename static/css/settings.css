@@ -3,7 +3,7 @@
 ========================================================= */
 
 .settings-v2-page {
-    width: min(var(--assignment-width), calc(100% - 56px));
+    width: min(1200px, calc(100% - 56px));
     min-height: calc(100vh - var(--assignment-topbar-height, 72px));
     margin: 0 auto;
     padding: var(--nav-content-gap) 0;
@@ -50,7 +50,7 @@
 .settings-v2-heading h1 {
     margin: 0;
     color: #0f172a;
-    font-size: 26px;
+    font-size: var(--font-size-xl);
     font-weight: 750;
     letter-spacing: -0.035em;
 }
@@ -90,7 +90,7 @@
 .settings-v2-form > h2 {
     margin: 0 0 14px !important;
     color: #1e3a5f;
-    font-size: 14px !important;
+    font-size: var(--font-size-base);
     font-weight: 800 !important;
     letter-spacing: -0.01em;
 }
@@ -129,8 +129,8 @@
 
 .settings-v2-page .form-label {
     color: #334155;
-    font-size: var(--font-size-xs);
-    font-weight: 750;
+    font-size: var(--font-size-sm);
+    font-weight: 600;
 }
 
 .settings-v2-page .form-control {
@@ -159,21 +159,127 @@
     line-height: 1.5;
 }
 
-.settings-rotation-guide {
-    margin-bottom: 14px;
-    padding: 11px 13px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-    border: 1px solid #bfdbfe;
-    border-radius: 10px;
-    background: #eff6ff;
-    color: #475569;
-    font-size: var(--font-size-xs);
-    line-height: 1.5;
+.settings-workplace-body,
+.settings-workplace-group {
+    display: grid;
+    gap: 8px;
 }
 
-.settings-rotation-guide strong {
-    color: #1d4ed8;
+.settings-workplace-list-title {
+    margin: 10px 0 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.settings-workplace-group > h4 {
+    margin: 4px 0 0;
+    color: #334e6c;
     font-size: var(--font-size-sm);
+    font-weight: 700;
+}
+
+.settings-workplace-disclosure {
+    border: 1px solid #cbd7e4;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.settings-workplace-disclosure > summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: inherit;
+    color: #243b53;
+    font-size: var(--font-size-sm);
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.settings-workplace-disclosure > summary::-webkit-details-marker {
+    display: none;
+}
+
+.settings-workplace-disclosure > summary::after {
+    content: "";
+    flex: 0 0 7px;
+    height: 7px;
+    margin-inline-start: auto;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(45deg);
+}
+
+.settings-workplace-disclosure[open] > summary {
+    background: #eaf1f8;
+}
+
+.settings-workplace-disclosure[open] > summary::after {
+    transform: rotate(225deg);
+}
+
+.settings-workplace-name,
+.settings-workplace-badges {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    min-width: 0;
+}
+
+.settings-workplace-name small,
+.settings-workplace-hint {
+    color: #475569;
+    overflow-wrap: anywhere;
+}
+
+.settings-workplace-badges {
+    justify-content: flex-end;
+    margin-inline-start: auto;
+}
+
+.settings-workplace-summary::after {
+    margin-inline-start: 3px !important;
+}
+
+.settings-workplace-badges span {
+    font-size: var(--font-size-xs);
+}
+
+.settings-workplace-fields {
+    padding: 12px;
+    border-top: 1px solid #d8e2ec;
+}
+
+.settings-workplace-fields .row:last-child {
+    margin-bottom: 0 !important;
+}
+
+.settings-workplace-hint {
+    margin: 0 0 8px;
+    font-size: 0.8125rem;
+}
+
+@media (700px < width <= 720px) {
+    .settings-v2-page {
+        width: calc(100% - 28px);
+    }
+}
+
+@media (max-width: 700px) {
+    .settings-workplace-disclosure > summary,
+    .settings-workplace-fields {
+        padding-inline: 8px;
+    }
+
+    .settings-workplace-name {
+        display: grid;
+        gap: 1px;
+        overflow-wrap: anywhere;
+    }
+
+    .settings-workplace-fields input[name="team_name"] {
+        flex: 1 1 130px;
+        min-width: 0;
+    }
 }

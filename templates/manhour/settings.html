@@ -6,7 +6,7 @@
 {% block css %}
 <link
     rel="stylesheet"
-    href="{% static 'css/settings.css' %}?v=20260905-1"
+    href="{% static 'css/settings.css' %}?v=20261208-1"
 />
 {% endblock css %}
 
@@ -48,7 +48,6 @@
                 <i class="bi bi-sliders"></i>
             </span>
             <div>
-                <span class="settings-v2-eyebrow">CONFIGURATION</span>
                 <h1>System Settings</h1>
                 <p>근무지별 명단과 Manhour 운영 기준을 관리합니다.</p>
             </div>
@@ -89,10 +88,10 @@
                     aria-labelledby="workplace-heading"
                     data-bs-parent="#settings-accordion"
                 >
-                    <div class="accordion-body">
-                        <section class="border rounded p-3 mb-3" aria-labelledby="maintenance-team-heading">
-                            <h3 id="maintenance-team-heading" class="h6">정비팀 관리</h3>
-                            <p class="small text-muted">팀을 추가한 뒤 아래 근무지 그룹의 소속 팀을 지정하세요.</p>
+                    <div class="accordion-body settings-workplace-body">
+                        <details class="settings-workplace-disclosure">
+                            <summary>정비팀 관리</summary>
+                            <div class="settings-workplace-fields">
                             <form method="post" class="d-flex flex-wrap gap-2 mb-2">
                                 {% csrf_token %}
                                 <input type="hidden" name="action" value="team_add" />
@@ -108,22 +107,16 @@
                                 <button class="btn btn-sm btn-outline-primary" type="submit">이름 저장</button>
                             </form>
                             {% endfor %}
-                        </section>
-                        <p class="text-muted small mb-3">
-                            이 화면에서 근무지 코드와 표시 이름을 직접 관리할 수
-                            있습니다. 코드가 바뀌면 관련 데이터의 근무지 값도
-                            함께 새 코드로 변경됩니다.
-                        </p>
+                            </div>
+                        </details>
 
-                        <div class="settings-rotation-guide">
-                            <strong>3조 2교대 자동 계산</strong>
-                            <span>
+                        <details class="settings-workplace-disclosure">
+                            <summary>새 근무지 추가</summary>
+                            <div class="settings-workplace-fields">
+                            <p class="settings-workplace-hint">
                                 3개의 근무지에 같은 기준일을 입력하고 각각 주간 시작,
-                                야간 시작, 야퇴 시작을 지정하세요. 각 패턴은 15일
-                                동안 주간 5회·야간 5회·야퇴 5회로 반복됩니다.
-                            </span>
-                        </div>
-
+                                야간 시작, 야퇴 시작을 지정하면 15일 교대가 자동 계산됩니다.
+                            </p>
 
                         <form
                             method="POST"
@@ -243,20 +236,22 @@
                                 </button>
                             </div>
                         </form>
+                            </div>
+                        </details>
 
-                        <div class="d-flex flex-column gap-2">
-                            {% for workplace in workplaces %}
-                            <div
-                                class="border rounded p-2 {% if not workplace.is_active %}bg-light border-secondary-subtle{% endif %}"
-                            >
-                                <div
-                                    class="d-flex justify-content-between align-items-center mb-2"
-                                >
-                                    <div
-                                        class="small fw-semibold text-body-secondary"
-                                    >
-                                        근무지 항목
-                                    </div>
+                        <h3 class="settings-workplace-list-title">등록된 근무지</h3>
+                        {% regroup workplaces by team as teams %}
+                        {% for group in teams %}
+                        <div class="settings-workplace-group">
+                            <h4>{{ group.grouper.name|default:"팀 미지정" }}</h4>
+                            {% for workplace in group.list %}
+                            <details class="settings-workplace-disclosure">
+                                <summary class="settings-workplace-summary">
+                                    <span class="settings-workplace-name">
+                                        <strong>{{ workplace.label }}</strong>
+                                        <small>{{ workplace.display_code }}</small>
+                                    </span>
+                                    <span class="settings-workplace-badges">
                                     {% if workplace.is_active %}
                                     <span class="badge text-bg-primary"
                                         >사용 중</span
@@ -269,10 +264,11 @@
                                     <span
                                         class="badge {% if workplace.today_rotation_status == 'DAY' %}text-bg-warning{% elif workplace.today_rotation_status == 'NIGHT' %}text-bg-dark{% elif workplace.today_rotation_status == 'POST_NIGHT' %}text-bg-info{% else %}text-bg-light{% endif %}"
                                     >
-                                        {{ today|date:"Y-m-d" }}:
                                         {{ workplace.today_rotation_status_label }}
                                     </span>
-                                </div>
+                                    </span>
+                                </summary>
+                                <div class="settings-workplace-fields">
                                 <form
                                     method="POST"
                                     class="row g-2 align-items-end"
@@ -329,7 +325,7 @@
 
                                     <div class="col-12 col-sm-3">
                                         <label class="form-label small"
-                                            >교대 기준일 (세 조 동일)</label
+                                            >교대 기준일 (3개조 동일)</label
                                         >
                                         <input
                                             name="rotation_anchor_date"
@@ -439,22 +435,13 @@
                                     체크박스를 켜고 저장하세요.
                                 </div>
                                     {% endif %}
-                                    <div class="form-text text-muted mt-2">
-                                        삭제하면 해당 근무지 항목이 목록에서 제거됩니다.
-                                    </div>
-                            </div>
-                            {% empty %}
-                            <div class="text-muted small">
-                                등록된 근무지가 없습니다.
-                            </div>
+                                </div>
+                            </details>
                             {% endfor %}
                         </div>
-
-                        <div class="form-text text-primary mt-2">
-                            같은 기준일에 세 근무지를 각각 주간 시작, 야간 시작,
-                            야퇴 시작으로 지정하면 15일 주기가 자동 계산됩니다.
-                            비활성화한 근무지는 로그인 목록에서 숨겨집니다.
-                        </div>
+                        {% empty %}
+                        <p class="settings-workplace-hint">등록된 근무지가 없습니다.</p>
+                        {% endfor %}
                     </div>
                 </div>
                 </div>

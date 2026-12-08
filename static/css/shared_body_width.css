@@ -1,6 +1,6 @@
 /* Desktop content only; keep existing mobile layouts and print sizing. */
 @media screen and (min-width: 901px) {
-    body.assignment-console-body > main:not(.mh-create-page, .workforce-editor-page, .personal-v2-page),
+    body.assignment-console-body > main:not(.mh-create-page, .workforce-editor-page, .personal-v2-page, .settings-v2-page),
     body.assignment-console-body > .result-view-container {
         box-sizing: border-box;
         width: calc(100% - 32px) !important;
