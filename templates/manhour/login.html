@@ -6,9 +6,9 @@
 {% block css %}
 <link
     rel="stylesheet"
-    href="{% static 'css/login.css' %}?v=20261128-6"
+    href="{% static 'css/login.css' %}?v=20261128-7"
 />
-<script defer src="{% static 'js/login_teams.js' %}?v=2"></script>
+<script defer src="{% static 'js/login_teams.js' %}?v=3"></script>
 {% endblock css %}
 
 {% block content %}
@@ -48,20 +48,31 @@
             >
                 {% csrf_token %}
 
+                {% if team_options|length == 1 %}
+                    {% for team_id, team_name in team_options %}
+                    <div class="login-v2-field">
+                        <span class="login-v2-label">팀</span>
+                        <div class="login-v2-control">
+                            <i class="bi bi-people-fill" aria-hidden="true"></i>
+                            <span class="login-v2-fixed-team">{{ team_name }}</span>
+                        </div>
+                        <input type="hidden" name="team" value="{{ team_id }}" />
+                    </div>
+                    {% endfor %}
+                {% else %}
                 <div class="login-v2-field" id="login-team-field" hidden>
                     <label class="login-v2-label" for="login-team">팀</label>
                     <div class="login-v2-control">
                         <i class="bi bi-people-fill" aria-hidden="true"></i>
                         <select id="login-team" name="team" disabled>
-                            {% if team_options|length != 1 %}
                             <option value="" disabled hidden>팀 선택</option>
-                            {% endif %}
                             {% for team_id, team_name in team_options %}
                             <option value="{{ team_id }}">{{ team_name }}</option>
                             {% endfor %}
                         </select>
                     </div>
                 </div>
+                {% endif %}
 
                 <div class="login-v2-field">
                     <label class="login-v2-label" for="login-workplace">근무지 그룹</label>
