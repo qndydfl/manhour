@@ -141,7 +141,8 @@ body {
 .login-v2-control .login-v2-fixed-team,
 .login-v2-control input {
     width: 100%;
-    min-height: 50px;
+    display: block;
+    min-height: 3.125rem;
     padding: 0 15px 0 43px;
     border: 1px solid #cfd8e3;
     border-radius: 11px;
@@ -178,7 +179,7 @@ body {
 
 .login-v2-submit {
     width: 100%;
-    min-height: 50px;
+    min-height: 3.125rem;
     margin-top: 25px;
     border: 0;
     border-radius: 11px;
@@ -259,7 +260,7 @@ body {
         appearance: none;
         min-width: 0;
         display: block;
-        min-height: 2.5rem;
+        min-height: 2.8rem !important;
         padding: 0 15px 0 42px;
         border: 0;
         background-color: transparent;
@@ -270,6 +271,7 @@ body {
     }
 
     .login-v2-control > .login-v2-fixed-team {
+        min-height: 2.8rem !important;
         display: flex;
         align-items: center;
     }
@@ -304,6 +306,11 @@ body {
         padding-bottom: 21px;
     }
 
+    .login-v2-submit {
+        min-height: 2.8rem;
+        font-size: var(--font-size-sm);
+    }
+    
     .login-v2-help {
         font-size: var(--font-size-xs);
     }
