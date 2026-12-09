@@ -2,6 +2,7 @@ import json
 import logging
 import math
 import re
+from collections import Counter
 from datetime import date, timedelta
 from uuid import uuid4
 import requests
@@ -446,17 +447,19 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                 else ("legacy", item.display_code.rsplit("-", 1)[0])
             )
             rotation_groups.setdefault(group_key, []).append(item.today_rotation_status)
-        rotation_status_conflict = any(
-            len(statuses) >= 3 and len(statuses) != len(set(statuses))
-            for statuses in rotation_groups.values()
-        )
-        if rotation_status_conflict:
-            messages.warning(
-                request,
-                "같은 팀 또는 팀 미지정 근무지 그룹에서 오늘의 교대 상태가 중복됩니다. "
-                "해당 그룹의 3개 근무지에 같은 기준일을 사용하고 "
-                "주간 시작·야간 시작·야퇴 시작을 각각 한 번씩 지정해 주세요.",
-            )
+        team_names = {item.team_id: item.team.name for item in workplaces if item.team_id}
+        rotation_conflicts = []
+        for (kind, key), statuses in rotation_groups.items():
+            if len(statuses) < 3:
+                continue
+            duplicates = [
+                (get_rotation_status_label(status), count)
+                for status, count in Counter(statuses).items()
+                if count > 1
+            ]
+            if duplicates:
+                group_name = team_names[key] if kind == "team" else f"팀 미지정 · {key}"
+                rotation_conflicts.append((group_name, duplicates))
         return render(
             request,
             "manhour/settings.html",
@@ -471,7 +474,8 @@ class SettingsView(SimpleLoginRequiredMixin, View):
                 "maintenance_teams": MaintenanceTeam.objects.all(),
                 "rotation_pattern_choices": Workplace.ROTATION_PATTERN_CHOICES,
                 "today": today,
-                "rotation_status_conflict": rotation_status_conflict,
+                "rotation_status_conflict": bool(rotation_conflicts),
+                "rotation_conflicts": rotation_conflicts,
             },
         )
 

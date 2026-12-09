@@ -159,6 +159,41 @@
     line-height: 1.5;
 }
 
+.settings-rotation-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+    padding: 12px;
+    border: 1px solid #e9ad61;
+    border-inline-start: 4px solid #b45309;
+    border-radius: 10px;
+    background: #fff4e1;
+    color: #713f12;
+    font-size: 0.875rem;
+}
+
+.settings-rotation-alert h3 {
+    margin: 0 0 5px;
+    font-size: 0.95rem;
+    font-weight: 800;
+}
+
+.settings-rotation-alert[hidden] {
+    display: none;
+}
+
+.settings-rotation-alert ul {
+    margin: 0 0 5px;
+    padding-inline-start: 1.2em;
+    overflow-wrap: anywhere;
+}
+
+.settings-rotation-alert p {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .settings-workplace-body,
 .settings-workplace-group {
     display: grid;
