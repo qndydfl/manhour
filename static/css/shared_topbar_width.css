@@ -1,14 +1,45 @@
 /* Keep the existing width used by Manhour body layouts. */
 :root {
+    --shared-topbar-height: 4.25rem;
     --shared-topbar-width: min(1480px, calc(100% - 56px));
     --shared-topbar-edge-gap: clamp(8px, 1.6vw, 24px);
 }
 
+body.portal-body,
+body.assignment-console-body {
+    padding-top: var(--shared-topbar-height);
+}
+
+body.assignment-console-body {
+    --assignment-topbar-height: var(--shared-topbar-height);
+    --manage-mobile-topbar-height: var(--shared-topbar-height);
+}
+
+body.cb-open-body {
+    --cb-topbar-height: var(--shared-topbar-height);
+}
+
+body.manning-v2-body {
+    --manning-topbar-height: var(--shared-topbar-height);
+}
+
+body .portal-header,
+body .assignment-topbar,
+body .cb-open-topbar,
+body.manning-v2-body .manning-topbar {
+    box-sizing: border-box;
+    height: var(--shared-topbar-height);
+    min-height: var(--shared-topbar-height);
+}
+
 body .portal-header .portal-header-inner,
 body .assignment-topbar .assignment-topbar-inner,
+body.assignment-console-body.manage-items-body > .manage-items-topbar .assignment-topbar-inner,
 body .cb-open-topbar .cb-open-topbar-inner,
 body.manning-v2-body .manning-topbar .manning-topbar-inner {
     box-sizing: border-box;
+    height: 100%;
+    min-height: 0;
     width: 100%;
     max-width: none;
     padding-inline: max(var(--shared-topbar-edge-gap), env(safe-area-inset-left, 0px))
@@ -33,4 +64,10 @@ body .cb-open-topbar .cb-open-topbar-inner > .cb-open-top-actions {
         padding-inline: 0;
     }
 
+}
+
+@media (max-width: 48rem) {
+    :root {
+        --shared-topbar-height: 4rem;
+    }
 }
