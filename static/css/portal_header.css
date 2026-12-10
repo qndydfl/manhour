@@ -468,7 +468,7 @@
     }
 
     .portal-shift-badge {
-        min-height: 34px;
+        min-height: 36px !important;
         padding: 0 8px;
         gap: 5px;
     }

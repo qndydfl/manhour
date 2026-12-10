@@ -252,13 +252,13 @@
 }
 
 .ocean-shark-1 {
-    top: 26%;
+    top: 28%;
     --shark-speed: 48s;
     --shark-delay: -14s;
 }
 
 .ocean-shark-2 {
-    top: 61%;
+    top: 63%;
     transform-origin: 30% center;
     animation:
         shark-swim-right-to-left 57s linear infinite,
@@ -266,7 +266,7 @@
 }
 
 .ocean-shark-3 {
-    top: 95%;
+    top: 93%;
     --shark-speed: 64s;
     --shark-delay: -32s;
     --shark-rise: -18vh;
