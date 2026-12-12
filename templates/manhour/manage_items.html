@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="{% static 'css/master_data.css' %}?v=20261124-3" />
 <link
     rel="stylesheet"
-    href="{% static 'css/manage_items.css' %}?v=20261128-1"
+    href="{% static 'css/manage_items.css' %}?v=20261212-4"
 />
 {% endblock css %} 
 
@@ -447,17 +447,19 @@
                                     </td>
 
                                     <td class="col-desc">
-                                        {% render_field form.description class="table-input desc-one-line" placeholder="작업 내용" %}
+                                        {% render_field form.description class="table-input desc-one-line" placeholder="작업 내용" aria-label="작업 내용" %}
                                     </td>
 
                                     <td class="col-mh">
-                                        {% render_field form.work_mh class="table-input text-end fw-bold text-primary plan-mh-input" step="0.1" readonly="readonly" tabindex="-1" aria-readonly="true" %}
+                                        {% render_field form.work_mh class="table-input text-end fw-bold text-primary plan-mh-input" step="0.1" readonly="readonly" tabindex="-1" aria-readonly="true" aria-label="Plan M/H" title="Plan M/H" %}
                                     </td>
 
                                     <td class="col-mh-adjust">
                                         <input
                                             type="text"
                                             class="form-control text-end fw-bold text-success adjusted-mh-input"
+                                            aria-label="수정 M/H"
+                                            title="수정 M/H"
                                             value="{{ form.initial.adjusted_mh|default_if_none:'' }}"
                                             readonly
                                             tabindex="-1"

@@ -917,20 +917,16 @@ body:has(#duplicateDataConfirmDialog:not(.d-none)) {
     }
 
     .mh-adjust-control {
-        width: min(54vw, 190px);
+        width: min(45vw, 100px);
         min-width: 0;
         flex: 0 0 auto;
     }
 
     .mh-adjust-select {
         min-width: 0;
-        min-height: 34px;
+        min-height: 20px !important;
         padding-block: 4px;
         font-size: var(--font-size-sm) !important;
-    }
-
-    .manage-items-topbar .assignment-brand > div:last-child {
-        display: none;
     }
 
     .manage-items-topbar .assignment-topbar-actions {
@@ -1085,12 +1081,12 @@ body:has(#duplicateDataConfirmDialog:not(.d-none)) {
         width: 100%;
         box-sizing: border-box;
         grid-template-columns:
-            32px minmax(46px, 0.65fr) minmax(88px, 1.4fr)
-            46px 43px;
+            26px minmax(42px, 0.65fr) minmax(78px, 1.07fr)
+            minmax(36px, 0.45fr) minmax(36px, 0.45fr) minmax(36px, 0.45fr);
         grid-template-areas:
-            "delete gibun wo op mhadj"
-            "assign assign assign assign assign";
-        grid-template-rows: auto auto;
+            "delete gibun wo op mhplan mhadj"
+            "desc desc desc desc desc desc"
+            "assign assign assign assign assign assign";
         align-items: stretch;
         gap: 2px;
         margin: 0;
@@ -1104,9 +1100,7 @@ body:has(#duplicateDataConfirmDialog:not(.d-none)) {
         border: 0 !important;
     }
 
-    #manageItemsTable .col-order,
-    #manageItemsTable .col-desc,
-    #manageItemsTable .col-mh {
+    #manageItemsTable .col-order {
         display: none !important;
     }
 
@@ -1135,8 +1129,28 @@ body:has(#duplicateDataConfirmDialog:not(.d-none)) {
         grid-area: op;
     }
 
+    #manageItemsTable .col-op .table-input {
+        padding-inline: 2px;
+    }
+
+    #manageItemsTable .col-mh {
+        grid-area: mhplan;
+    }
+
     #manageItemsTable .col-mh-adjust {
         grid-area: mhadj;
+    }
+
+    #manageItemsTable tbody tr.sortable-row > .col-desc {
+        grid-area: desc;
+        display: block;
+    }
+
+    #manageItemsTable .col-desc .desc-one-line {
+        padding: 5px 7px;
+        line-height: 1.4;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
     }
 
     #manageItemsTable .col-assign {
@@ -1158,8 +1172,19 @@ body:has(#duplicateDataConfirmDialog:not(.d-none)) {
     #manageItemsTable .col-gibun .table-input,
     #manageItemsTable .col-wo .table-input,
     #manageItemsTable .col-op .table-input,
+    #manageItemsTable .col-mh .plan-mh-input,
     #manageItemsTable .col-mh-adjust .adjusted-mh-input {
         height: 27px;
+    }
+
+    #manageItemsTable .col-mh .plan-mh-input {
+        appearance: textfield;
+    }
+
+    #manageItemsTable .col-mh .plan-mh-input::-webkit-inner-spin-button,
+    #manageItemsTable .col-mh .plan-mh-input::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
     }
 
     #manageItemsTable .col-assign .js-assigned-text,
